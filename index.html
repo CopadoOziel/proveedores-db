@@ -42,8 +42,38 @@
 let proveedores=[],marcas=[],tipos=[],editingId=null,selectedMarcasPersist=new Set(),contactosTemp=[],catalogoTempFile=null,catalogoTempToDelete=false;
 function toast(m){const t=document.getElementById('toast');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',2500)}
 function closeModal(id){document.getElementById(id).classList.remove('open')}
-async function unlock(){const pass=document.getElementById('lockPass').value;const r=await fetch('/api/auth',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:pass})});const j=await r.json();if(j.ok){document.getElementById('lock').style.display='none';loadAll()}else document.getElementById('lockMsg').textContent='Contraseña incorrecta'}
-async function loadAll(){const [p,m,t]=await Promise.all([fetch('/api/proveedores').then(r=>r.json()),fetch('/api/marcas').then(r=>r.json()),fetch('/api/tipos').then(r=>r.json())]);proveedores=Array.isArray(p)?p:[];marcas=Array.isArray(m)?m:[];tipos=Array.isArray(t)?t:[];document.getElementById('filterTipo').innerHTML='<option value="todos">Todos los tipos</option>'+tipos.map(x=>`<option value="${x.nombreTipo}">${x.nombreTipo}</option>`).join('');document.getElementById('f_tipoProveedor').innerHTML=tipos.map(x=>`<option value="${x.nombreTipo}">${x.nombreTipo}</option>`).join('')||'<option value="general">general</option>';render();renderMarcasCheck('')}
+
+
+// PARCHE PARA index.html - Reemplaza TU funcion unlock() vieja por esta. Busca "async function unlock()" y borrala completa, pega esto en su lugar:
+async function unlock(){
+  const btn = document.querySelector('#lock button');
+  const msg = document.getElementById('lockMsg');
+  const pass = document.getElementById('lockPass').value;
+  if(!pass){ msg.textContent='Escribe la contraseña'; return; }
+  msg.textContent='Verificando...';
+  if(btn){ btn.disabled=true; btn.textContent='Entrando...'; }
+  try{
+    const r = await fetch('/api/auth',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:pass})});
+    let j={}; try{ j=await r.json(); }catch(e){}
+    console.log('auth status', r.status, j);
+    if(r.ok && j.ok){
+      document.getElementById('lock').style.display='none';
+      loadAll();
+    } else {
+      msg.textContent = 'Error '+r.status+': '+(j.error||'Contraseña incorrecta. Revisa que sea exactamente Dagal2026DBProveeñ');
+    }
+  }catch(e){
+    msg.textContent='No se pudo conectar con /api/auth: '+e.message+' - Revisa en Vercel > Deployments que el deploy sea Ready y en Functions que auth.js no tenga error';
+    console.error(e);
+  }
+  if(btn){ btn.disabled=false; btn.textContent='Entrar'; }
+}
+
+
+async function loadAll(){
+const [p,m,t]=await Promise.all([fetch('/api/proveedores').then(r=>r.json()),fetch('/api/marcas').then(r=>r.json()),fetch('/api/tipos').then(r=>r.json())]);
+
+proveedores=Array.isArray(p)?p:[];marcas=Array.isArray(m)?m:[];tipos=Array.isArray(t)?t:[];document.getElementById('filterTipo').innerHTML='<option value="todos">Todos los tipos</option>'+tipos.map(x=>`<option value="${x.nombreTipo}">${x.nombreTipo}</option>`).join('');document.getElementById('f_tipoProveedor').innerHTML=tipos.map(x=>`<option value="${x.nombreTipo}">${x.nombreTipo}</option>`).join('')||'<option value="general">general</option>';render();renderMarcasCheck('')}
 function render(){const q=(document.getElementById('searchMain').value||'').toLowerCase();const fT=document.getElementById('filterTipo').value;const filtered=proveedores.filter(p=>{const hay=[p.nombreProveedor,p.nombre,p.contacto,p.telefono,p.correo,p.ciudad,p.tipoProveedor,p.ubicacion,p.tiempoCredito,p.montoCredito,p.montoEnvio,p.incoterm,(p.marcas||[]).join(' '),(p.contactos||[]).map(c=>c.nombre+' '+c.puesto+' '+c.telefono+' '+c.correo).join(' ')].join(' ').toLowerCase();return (!q||hay.includes(q))&&(fT==='todos'||p.tipoProveedor===fT)});document.getElementById('countLabel').textContent=filtered.length+' proveedores';document.getElementById('grid').innerHTML=filtered.map(p=>{const tipoColor=(tipos.find(t=>t.nombreTipo===p.tipoProveedor)||{}).color||'#1a1a1a';const marcasHtml=(p.marcas||[]).slice(0,4).map(m=>`<span class="badge">${m}</span>`).join(' ')+((p.marcas||[]).length>4?` <span class="badge">+${p.marcas.length-4} más</span>`:'');const cb=p.contactos&&p.contactos.length>1?`<span class="badge" style="background:#e0e7ff">👥 ${p.contactos.length} contactos</span>`:'';const catB=(p.catalogoPDF&&p.catalogoPDF.fileName)||p.catalogoURL?`<span class="badge" style="background:#fee2e2">📄 Catálogo</span>`:'';return `<div class="card"><span class="badge" style="background:${tipoColor};color:#fff">${p.tipoProveedor||'general'}</span><h3>${p.nombreProveedor||p.nombre}</h3><div style="font-size:13px;color:var(--muted)">${p.contacto||(p.contactos&&p.contactos[0]?p.contactos[0].nombre:'')} • ${p.telefono||''}</div><div style="display:flex;gap:4px;margin-top:8px">${cb} ${catB}</div><div style="font-size:12px;margin-top:6px">${p.tiempoCredito?`💳 ${p.tiempoCredito} • `:''}${p.incoterm?`Incoterm ${p.incoterm}`:''}</div><div style="margin-top:10px">${marcasHtml||'Sin marcas'}</div><div style="display:flex;gap:6px;margin-top:12px"><button class="btn" onclick="openView('${p._id}')">Ver</button><button class="btn" onclick="openEdit('${p._id}')">Editar</button><button class="btn" style="background:#fee2e2" onclick="delProveedor('${p._id}')">Eliminar</button></div></div>`}).join('')||'Sin proveedores'}
 function renderMarcasCheck(filter=''){const c=document.getElementById('checkMarcas');if(!c)return;document.querySelectorAll('.chkMarca:checked').forEach(x=>selectedMarcasPersist.add(x.value));const q=filter.toLowerCase().trim();let list=q?marcas.filter(m=>m.nombreMarca.toLowerCase().includes(q)||selectedMarcasPersist.has(m.nombreMarca)):marcas;list=[...list].sort((a,b)=>{const as=selectedMarcasPersist.has(a.nombreMarca),bs=selectedMarcasPersist.has(b.nombreMarca);if(as&&!bs)return -1;if(!as&&bs)return 1;return a.nombreMarca.localeCompare(b.nombreMarca)});c.innerHTML=list.map(m=>{const sel=selectedMarcasPersist.has(m.nombreMarca);return `<label class="marca-item ${sel?'selected':''}"><input type="checkbox" value="${m.nombreMarca}" class="chkMarca" ${sel?'checked':''} style="display:none"> ${m.nombreMarca}</label>`}).join('')||'Sin marcas';c.querySelectorAll('.marca-item').forEach(l=>l.addEventListener('click',e=>{e.preventDefault();const chk=l.querySelector('input');chk.checked=!chk.checked;if(chk.checked)selectedMarcasPersist.add(chk.value);else selectedMarcasPersist.delete(chk.value);l.classList.toggle('selected',chk.checked);updateMarcasSel()}));updateMarcasSel()}
 function filterMarcasCheck(){renderMarcasCheck(document.getElementById('searchMarcas').value)}
