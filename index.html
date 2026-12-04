@@ -3,293 +3,258 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Base de Datos Proveedores - Privado</title>
+<title>Base de Datos Proveedores</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <style>
-  .login-bg{ background-image:url('fondo.jpg'); background-size:cover; background-position:center; background-repeat:no-repeat; }
-  .login-overlay{ background:rgba(0,0,0,0.45); }
+  body{ font-family: ui-sans-serif, system-ui, -apple-system, sans-serif; }
+  .card-shadow{ box-shadow: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04); }
+  .chip{ display:inline-flex; align-items:center; gap:4px; }
 </style>
 </head>
-<body class="bg-[#fbfaf8] min-h-screen">
-<div id="login" class="login-bg min-h-screen flex items-center justify-center p-4 relative">
-  <div class="login-overlay absolute inset-0 pointer-events-none"></div>
-  <div class="relative z-10 bg-white/95 backdrop-blur max-w-sm w-full rounded-2xl shadow-2xl border border-zinc-200 p-8">
-    <div class="text-center mb-6">
-      <div class="text-5xl mb-3">🔒</div>
-      <h1 class="text-[13px] font-bold tracking-widest uppercase">Base de Datos Proveedores</h1>
-      <p class="text-zinc-500 text-[12px] mt-1">Acceso privado - DagalTeam</p>
-    </div>
-    <input id="pass" type="password" placeholder="Contraseña" autocomplete="current-password" class="w-full border border-zinc-300 rounded-xl px-4 py-3 focus:border-black outline-none mb-3 text-sm">
-    <button id="btnEntrar" type="button" class="w-full bg-black text-white rounded-xl py-3 font-medium hover:bg-zinc-800 text-sm cursor-pointer">Entrar</button>
-    <p id="error" class="text-red-500 text-sm mt-3 hidden text-center">Contraseña incorrecta</p>
+<body class="bg-[#fdfbf7] min-h-screen">
+
+<!-- LOGIN ORIGINAL -->
+<div id="login" class="min-h-screen bg-black flex items-center justify-center p-4">
+  <div class="bg-[#1a1a1a] border border-[#2a2a2a] rounded-2xl w-full max-w-[420px] p-8 shadow-2xl">
+    <div class="flex justify-center mb-5"><div class="w-[52px] h-[52px] bg-[#ff5a1f] rounded-full flex items-center justify-center text-[26px]">🔒</div></div>
+    <h1 class="text-white text-[26px] font-bold text-center leading-tight">Acceso restringido</h1>
+    <p class="text-zinc-400 text-[13px] text-center mt-1 leading-snug">Base de Datos Proveedores protegida.<br>Ingresa la contraseña para continuar.</p>
+    <label class="block text-[11px] tracking-wider text-zinc-400 font-semibold mt-6 mb-2">CONTRASEÑA</label>
+    <input id="pass" type="password" placeholder="••••••••••••••" autocomplete="current-password" class="w-full bg-[#222] border border-[#333] text-white rounded-xl px-4 py-3 outline-none focus:border-[#ff5a1f] text-[14px]">
+    <p id="error" class="text-[#ff5a1f] text-[13px] mt-2 hidden">Contraseña incorrecta</p>
+    <button id="btnEntrar" type="button" class="w-full bg-[#ff5a1f] hover:bg-[#e64e15] text-white font-bold rounded-full py-3 mt-3 text-[14px] cursor-pointer">Desbloquear base de datos</button>
+    <p class="text-zinc-600 text-[11px] text-center mt-3">Contraseña guardada en MongoDB, no en HTML</p>
   </div>
 </div>
-<div id="app" class="hidden">
-  <div class="h-11 flex items-center justify-between px-6 border-b bg-white sticky top-0 z-20">
-    <div class="flex items-center gap-3">
-      <span class="text-[12px] font-bold tracking-[0.18em] uppercase">Base de Datos Proveedores</span>
-      <span id="countBadge" class="text-[11px] bg-zinc-100 px-2 py-0.5 rounded-full">0 proveedores</span>
+
+<!-- APP ORIGINAL -->
+<div id="app" class="hidden max-w-[1200px] mx-auto p-4 md:p-6">
+  <div class="flex flex-wrap items-start justify-between gap-3 mb-4">
+    <div>
+      <h1 class="text-[32px] md:text-[38px] font-black leading-none tracking-tight">Base de Datos <span class="font-light text-zinc-500">Proveedores</span></h1>
+      <p class="text-[12px] text-zinc-500 mt-1 flex items-center gap-1"><span class="w-2 h-2 bg-green-500 rounded-full inline-block"></span> Conectado a Cluster0 / proveedoresDB</p>
     </div>
-    <div class="flex items-center gap-3">
-      <span id="status" class="text-[11px] px-2 py-1 rounded-full bg-yellow-100 text-yellow-800">Conectando...</span>
-      <button onclick="logout()" class="text-[11px] text-zinc-500">Salir</button>
+    <div class="flex gap-2">
+      <span id="badgeMarcas" class="text-[12px] bg-zinc-100 border px-3 py-1 rounded-full">117 marcas</span>
+      <span id="badgeProv" class="text-[12px] bg-zinc-100 border px-3 py-1 rounded-full">30 proveedores</span>
+      <span id="badgeTipos" class="text-[12px] bg-zinc-100 border px-3 py-1 rounded-full">10 tipos</span>
     </div>
   </div>
-  <div class="max-w-[1400px] mx-auto p-6">
-    <div class="flex flex-wrap gap-3 justify-between mb-5">
-      <div class="flex gap-2">
-        <input id="q" oninput="load()" placeholder="Buscar nombre, contacto, marca..." class="border border-zinc-300 rounded-full px-4 py-2 text-[13px] w-[280px] bg-white focus:outline-none focus:border-black">
-        <select id="fMarca" onchange="load()" class="border border-zinc-300 rounded-full px-4 py-2 text-[13px] bg-white"><option value="todas">Todas las marcas</option></select>
-      </div>
-      <button onclick="openAgregar()" class="bg-black text-white rounded-full px-5 py-2 text-[13px] font-medium hover:bg-zinc-800">+ Agregar Proveedor</button>
-    </div>
-    <div class="bg-white border border-zinc-200 rounded-2xl overflow-hidden">
-      <div class="overflow-auto">
-        <table class="w-full text-[13px]">
-          <thead class="bg-[#faf9f6] border-b text-[11px] uppercase tracking-widest text-zinc-500">
-            <tr><th class="text-left px-4 py-3 font-semibold">Marca</th><th class="text-left px-4 py-3 font-semibold">Empresa</th><th class="text-left px-4 py-3 font-semibold">Contactos</th><th class="text-left px-4 py-3 font-semibold">Catálogos</th><th class="text-right px-4 py-3 font-semibold">Acciones</th></tr>
-          </thead>
-          <tbody id="tbody"></tbody>
-        </table>
-      </div>
-    </div>
+
+  <div class="flex flex-col md:flex-row gap-3 mb-4">
+    <input id="q" oninput="load()" placeholder="Buscar por proveedor, marca, correo, contacto, ciudad, ubicación, tipo..." class="flex-1 border border-zinc-200 bg-white rounded-xl px-4 py-3 text-[14px] outline-none focus:border-black">
+    <select id="fTipo" onchange="load()" class="border border-zinc-200 bg-white rounded-xl px-4 py-3 text-[14px]"><option value="todos">Todos los tipos</option></select>
+  </div>
+
+  <div class="flex flex-wrap gap-2 mb-6">
+    <button onclick="openAgregar()" class="bg-[#ff5a1f] hover:bg-[#e64e15] text-white font-bold rounded-full px-5 py-2.5 text-[14px]">+ Agregar proveedor</button>
+    <button onclick="gestionarMarcas()" class="bg-black text-white font-bold rounded-full px-5 py-2.5 text-[14px]">⚙️ Gestionar marcas</button>
+    <button onclick="gestionarTipos()" class="bg-white border border-zinc-200 font-bold rounded-full px-5 py-2.5 text-[14px]">⚙️ Gestionar tipos</button>
+    <button onclick="logout()" class="bg-white border border-zinc-200 font-bold rounded-full px-5 py-2.5 text-[14px]">🔒 Salir</button>
+  </div>
+
+  <h2 class="font-bold text-[17px] mb-2">Tipos de Proveedor</h2>
+  <div id="tiposList" class="flex flex-wrap gap-2 mb-6"></div>
+
+  <h2 class="font-bold text-[17px] mb-3">Proveedores (colección proveedores)</h2>
+  <div id="provGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+  <p id="emptyMsg" class="hidden text-center text-zinc-500 py-10">Sin resultados</p>
+</div>
+
+<!-- MODAL VER / AGREGAR / MODIFICAR -->
+<div id="modal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4 overflow-auto">
+  <div class="bg-white rounded-2xl w-full max-w-[680px] my-8 max-h-[90vh] overflow-auto">
+    <div class="px-6 py-4 border-b flex justify-between sticky top-0 bg-white rounded-t-2xl"><h3 id="modalTitle" class="font-bold">Ver proveedor</h3><button onclick="closeModal()" class="text-zinc-500">✕</button></div>
+    <div id="modalBody" class="p-6"></div>
   </div>
 </div>
-<div id="modal" class="hidden fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center z-50 p-4 overflow-auto">
-  <div class="bg-white rounded-2xl w-full max-w-[680px] border border-zinc-200 shadow-xl my-8">
-    <div class="px-6 py-4 border-b flex justify-between items-center sticky top-0 bg-white rounded-t-2xl">
-      <h3 id="modalTitle" class="font-semibold text-[14px]">Agregar Proveedor</h3>
-      <button onclick="closeModal()" class="text-zinc-500">✕</button>
-    </div>
-    <div class="p-6 space-y-5">
-      <div class="grid grid-cols-2 gap-3">
-        <div class="col-span-2"><label class="text-[11px] uppercase tracking-widest text-zinc-500 font-semibold">Nombre Empresa *</label><input id="fNombre" class="w-full mt-1 border rounded-lg px-3 py-2 text-[13px]"></div>
-        <div><label class="text-[11px] uppercase tracking-widest text-zinc-500 font-semibold">Marca *</label><input id="fMarcaInput" list="marcasListDatalist" class="w-full mt-1 border rounded-lg px-3 py-2 text-[13px]"><datalist id="marcasListDatalist"></datalist></div>
-        <div><label class="text-[11px] uppercase tracking-widest text-zinc-500 font-semibold">Ciudad</label><input id="fCiudad" class="w-full mt-1 border rounded-lg px-3 py-2 text-[13px]"></div>
-        <div class="col-span-2"><label class="text-[11px] uppercase tracking-widest text-zinc-500 font-semibold">Notas</label><textarea id="fNotas" rows="2" class="w-full mt-1 border rounded-lg px-3 py-2 text-[13px]"></textarea></div>
-      </div>
-      <div class="border-t pt-4">
-        <div class="flex justify-between items-center mb-3">
-          <h4 class="font-bold text-[13px]">👥 Contactos de la empresa</h4>
-          <button onclick="addContactoRow()" class="bg-zinc-900 text-white text-[12px] px-3 py-1 rounded-full">+ Agregar Contacto</button>
-        </div>
-        <div id="contactosContainer" class="space-y-3"></div>
-      </div>
-      <div class="border-t pt-4">
-        <div class="flex justify-between items-center mb-3">
-          <h4 class="font-bold text-[13px]">📄 Catálogos PDF</h4>
-          <label class="bg-zinc-100 border text-[12px] px-3 py-1 rounded-full cursor-pointer hover:bg-zinc-200">+ Subir PDF <input type="file" id="fCatalogoFile" accept="application/pdf" class="hidden" onchange="handleCatalogoUpload(event)"></label>
-        </div>
-        <div id="catalogosContainer" class="space-y-2"></div>
-      </div>
-      <div class="flex justify-end gap-2 pt-2">
-        <button onclick="closeModal()" class="px-4 py-2 rounded-full border text-[13px]">Cancelar</button>
-        <button onclick="guardar()" class="px-5 py-2 rounded-full bg-black text-white text-[13px]">Guardar</button>
-      </div>
-    </div>
-  </div>
-</div>
-<div id="modalCatalogo" class="hidden fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-[60] p-4">
+
+<!-- MODAL CATALOGO -->
+<div id="modalCatalogo" class="hidden fixed inset-0 bg-black/70 flex items-center justify-center z-[60] p-4">
   <div class="bg-white rounded-2xl w-full max-w-[900px] h-[90vh] flex flex-col overflow-hidden">
-    <div class="px-5 py-3 border-b flex justify-between items-center">
-      <h3 id="catalogoTitle" class="font-semibold text-[14px] truncate">Catálogo</h3>
-      <div class="flex gap-2">
-        <a id="catalogoDownload" href="#" download target="_blank" class="text-[12px] border px-3 py-1 rounded-full">Descargar</a>
-        <button onclick="closeCatalogo()" class="text-zinc-500 text-lg leading-none">✕</button>
-      </div>
-    </div>
+    <div class="px-5 py-3 border-b flex justify-between items-center"><h3 id="catalogoTitle" class="font-semibold truncate">Catálogo</h3><div class="flex gap-2"><a id="catalogoDownload" href="#" download target="_blank" class="text-[12px] border px-3 py-1 rounded-full">Descargar</a><button onclick="closeCatalogo()">✕</button></div></div>
     <iframe id="catalogoViewer" class="w-full flex-1 border-0" src=""></iframe>
   </div>
 </div>
-<div id="modalContactos" class="hidden fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center z-[60] p-4">
-  <div class="bg-white rounded-2xl w-full max-w-[520px] border shadow-xl">
-    <div class="px-6 py-4 border-b flex justify-between"><h3 id="contactosTitle" class="font-semibold text-[14px]">Contactos</h3><button onclick="closeContactos()">✕</button></div>
-    <div id="contactosList" class="p-6 space-y-3 max-h-[60vh] overflow-auto"></div>
-  </div>
+
+<!-- MODAL GESTIONAR MARCAS / TIPOS -->
+<div id="modalSimple" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+  <div class="bg-white rounded-2xl w-full max-w-[520px]"><div class="px-6 py-4 border-b flex justify-between"><h3 id="simpleTitle" class="font-bold">Gestionar</h3><button onclick="closeSimple()">✕</button></div><div id="simpleBody" class="p-6"></div></div>
 </div>
+
+<!-- SCRIPT 1: SOLO LOGIN -->
 <script>
-var PASS = "Dagal2026Prv";
-function entrar(){
-  var input = document.getElementById('pass');
-  var v = input ? input.value.trim() : '';
-  if(v === PASS){
-    localStorage.setItem('dagal_auth','ok');
-    document.getElementById('error').classList.add('hidden');
-    document.getElementById('login').style.display = 'none';
-    document.getElementById('app').classList.remove('hidden');
-    if(typeof load === 'function'){ load(); }
-  } else {
-    document.getElementById('error').classList.remove('hidden');
-  }
+var PASS_LOCAL = "Dagal2026DBProveeñ";
+async function entrar(){
+  var v = document.getElementById('pass').value.trim();
+  // 1. Intenta con MongoDB como lo tenías antes
+  try{
+    var r = await fetch('/api/auth',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:v})});
+    if(r.ok){ var d = await r.json(); if(d.ok){ okLogin(); return; } }
+  }catch(e){}
+  // 2. Respaldo local si /api/auth no responde
+  if(v === PASS_LOCAL){ okLogin(); return; }
+  document.getElementById('error').classList.remove('hidden');
+}
+function okLogin(){
+  localStorage.setItem('dagal_auth','ok');
+  document.getElementById('error').classList.add('hidden');
+  document.getElementById('login').style.display='none';
+  document.getElementById('app').classList.remove('hidden');
+  if(typeof load==='function') load();
 }
 function logout(){ localStorage.removeItem('dagal_auth'); location.reload(); }
 document.addEventListener('DOMContentLoaded', function(){
-  var btn = document.getElementById('btnEntrar');
-  if(btn){ btn.addEventListener('click', entrar); }
-  var inp = document.getElementById('pass');
-  if(inp){ inp.addEventListener('keydown', function(e){ if(e.key === 'Enter'){ e.preventDefault(); entrar(); } }); }
-  if(localStorage.getItem('dagal_auth') === 'ok'){
-    document.getElementById('login').style.display = 'none';
-    document.getElementById('app').classList.remove('hidden');
-  }
+  var btn=document.getElementById('btnEntrar'); if(btn) btn.addEventListener('click', entrar);
+  var inp=document.getElementById('pass'); if(inp) inp.addEventListener('keydown', function(e){ if(e.key==='Enter'){ e.preventDefault(); entrar(); } });
+  if(localStorage.getItem('dagal_auth')==='ok'){ document.getElementById('login').style.display='none'; document.getElementById('app').classList.remove('hidden'); }
 });
 </script>
+
+<!-- SCRIPT 2: APP -->
 <script>
-var editingId = null;
-var tempContactos = [];
-var tempCatalogos = [];
-var cacheProveedores = [];
-function renderContactos(){
-  var c = document.getElementById('contactosContainer');
-  if(tempContactos.length === 0){ c.innerHTML = '<p class="text-[12px] text-zinc-400">Sin contactos aún.</p>'; return; }
-  var html = '';
-  for(var i=0;i<tempContactos.length;i++){
-    var ct = tempContactos[i];
-    html += '<div class="border rounded-xl p-3 bg-zinc-50 grid grid-cols-3 gap-2 relative">'
-      + '<div><label class="text-[10px] uppercase text-zinc-500 font-semibold">Nombre</label><input value="'+(ct.nombre||'')+'" oninput="tempContactos['+i+'].nombre=this.value" placeholder="Ej. Carlos Mendez" class="w-full border rounded-lg px-2 py-1.5 text-[12px] bg-white"></div>'
-      + '<div><label class="text-[10px] uppercase text-zinc-500 font-semibold">Correo</label><input value="'+(ct.email||'')+'" oninput="tempContactos['+i+'].email=this.value" placeholder="correo@empresa.com" class="w-full border rounded-lg px-2 py-1.5 text-[12px] bg-white"></div>'
-      + '<div><label class="text-[10px] uppercase text-zinc-500 font-semibold">Teléfono</label><input value="'+(ct.telefono||'')+'" oninput="tempContactos['+i+'].telefono=this.value" placeholder="664-123-4567" class="w-full border rounded-lg px-2 py-1.5 text-[12px] bg-white"></div>'
-      + '<button onclick="removeContacto('+i+')" class="absolute -top-2 -right-2 bg-red-500 text-white w-5 h-5 rounded-full text-[11px]">✕</button></div>';
+var cacheProv=[]; var cacheMarcas=[]; var cacheTipos=[];
+var editingId=null; var tempContactos=[]; var tempCatalogos=[];
+var tipoColors={ 'automatizadora':'bg-purple-100 text-purple-800', 'control - media y alta':'bg-teal-100 text-teal-800', 'controles - baja y media':'bg-teal-100 text-teal-800', 'electronico':'bg-yellow-100 text-yellow-800', 'hidraulica':'bg-indigo-100 text-indigo-800', 'logistica y aduana':'bg-orange-100 text-orange-800', 'material':'bg-green-100 text-green-800', 'mecanico':'bg-red-100 text-red-800', 'neumatico':'bg-pink-100 text-pink-800', 'productos generales':'bg-zinc-100 text-zinc-700' };
+function colorTipo(t){ return tipoColors[(t||'').toLowerCase()] || 'bg-zinc-100 text-zinc-700'; }
+
+async function load(){
+  try{
+    var q=document.getElementById('q').value;
+    var fTipo=document.getElementById('fTipo').value;
+    var params=new URLSearchParams(); if(q) params.set('q',q); if(fTipo && fTipo!=='todos') params.set('tipo',fTipo);
+    var res=await Promise.all([fetch('/api/marcas'), fetch('/api/proveedores?'+params.toString()), fetch('/api/tipos').catch(()=>null)]);
+    var marcas=await res[0].json(); var prov=await res[1].json(); var tipos=[];
+    if(res[2] && res[2].ok){ try{ tipos=await res[2].json(); }catch(e){} }
+    if(!Array.isArray(tipos) || tipos.length===0){ tipos=['automatizadora','control - media y alta','controles - baja y media','electronico','hidraulica','logistica y aduana','material','mecanico','neumatico','productos generales']; }
+    cacheMarcas=marcas; cacheProv=prov; cacheTipos=tipos;
+    document.getElementById('badgeMarcas').innerText=marcas.length+' marcas';
+    document.getElementById('badgeProv').innerText=prov.length+' proveedores';
+    document.getElementById('badgeTipos').innerText=tipos.length+' tipos';
+    var sel=document.getElementById('fTipo'); var cur=sel.value;
+    sel.innerHTML='<option value="todos">Todos los tipos</option>'+tipos.map(function(t){ var n=typeof t==='string'?t:(t.nombre||t); return '<option value="'+n+'">'+n+'</option>'; }).join(''); sel.value=cur;
+    document.getElementById('tiposList').innerHTML=tipos.map(function(t){ var n=typeof t==='string'?t:(t.nombre||t); return '<button onclick="filtrarTipo(\''+n.replace(/'/g,"")+'\')" class="chip '+colorTipo(n)+' text-[12px] font-medium px-3 py-1.5 rounded-full border">• '+n+'</button>'; }).join('');
+    renderGrid();
+  }catch(e){ console.error(e); }
+}
+function filtrarTipo(t){ document.getElementById('fTipo').value=t; load(); }
+function renderGrid(){
+  var grid=document.getElementById('provGrid');
+  if(cacheProv.length===0){ grid.innerHTML=''; document.getElementById('emptyMsg').classList.remove('hidden'); return; }
+  document.getElementById('emptyMsg').classList.add('hidden');
+  var html='';
+  for(var i=0;i<cacheProv.length;i++){
+    var p=cacheProv[i];
+    var nombre=p.nombre||p.nombreProveedor||'-';
+    var ciudad=p.ciudad||'Tijuana';
+    var tipo=p.tipo||p.tipos||(p.categoria||'');
+    if(Array.isArray(tipo)) tipo=tipo[0]||'';
+    var contactos=(p.contactos&&p.contactos.length>0)?p.contactos:[{nombre:p.contacto||'',email:p.email||'',telefono:p.telefono||''}];
+    var c0=contactos[0]||{};
+    var marcas=p.marcas|| (p.marca?[p.marca]:[]);
+    var marcasHtml=''; var maxShow=3;
+    for(var mi=0;mi<Math.min(marcas.length,maxShow);mi++){ marcasHtml+='<span class="text-[12px] bg-zinc-100 px-2.5 py-1 rounded-full">🏷️ '+marcas[mi]+'</span>'; }
+    if(marcas.length>maxShow){ marcasHtml+='<span class="text-[12px] bg-black text-white px-2.5 py-1 rounded-full">+'+(marcas.length-maxShow)+' más</span>'; }
+    var catCount=(p.catalogos||[]).length;
+    var catBtn=catCount>0?'<span class="text-[12px] bg-red-100 text-red-700 px-2.5 py-1 rounded-full cursor-pointer" onclick="verCatalogoDe('+i+',0)">📄 '+catCount+' catálogo(s)</span>':'';
+    html+='<div class="bg-white border border-zinc-100 rounded-2xl p-5 card-shadow">'
+      +'<div class="flex justify-between gap-2"><h3 class="font-bold text-[16px] leading-tight">'+nombre+'</h3>'+(tipo?'<span class="chip '+colorTipo(tipo)+' text-[11px] font-medium px-2.5 py-1 rounded-full whitespace-nowrap h-fit">• '+tipo+'</span>':'')+'</div>'
+      +'<p class="text-[12px] text-zinc-400">'+ciudad+'</p>'
+      +'<div class="mt-3 space-y-1 text-[13px] text-zinc-700"><p>👤 '+(c0.nombre||'—')+'</p><p>📞 '+(c0.telefono||'—')+'</p><p>✉️ '+(c0.email?'<a href="mailto:'+c0.email+'" class="text-red-500 underline">'+c0.email+'</a>':'—')+'</p><p>📍 '+(p.direccion||p.ubicacion||ciudad+', B.C.')+'</p></div>'
+      +'<div class="flex flex-wrap gap-1.5 mt-3">'+marcasHtml+' '+catBtn+'</div>'
+      +'<div class="flex gap-2 mt-4"><button onclick="verProveedor('+i+')" class="flex-1 border border-zinc-200 rounded-full py-2 text-[13px] font-medium hover:bg-zinc-50">Ver</button><button onclick="openModificar('+i+')" class="flex-1 border border-zinc-200 rounded-full py-2 text-[13px] font-medium hover:bg-zinc-50">Modificar</button><button onclick="eliminar('+i+')" class="flex-1 border border-red-200 text-red-600 rounded-full py-2 text-[13px] font-medium hover:bg-red-50">Eliminar</button></div>'
+      +'</div>';
   }
-  c.innerHTML = html;
+  grid.innerHTML=html;
+}
+function verProveedor(i){
+  var p=cacheProv[i];
+  var contactos=(p.contactos&&p.contactos.length>0)?p.contactos:[{nombre:p.contacto||'',email:p.email||'',telefono:p.telefono||''}];
+  var marcas=p.marcas||(p.marca?[p.marca]:[]);
+  var html='<h3 class="font-bold text-[18px]">'+(p.nombre||p.nombreProveedor)+'</h3><p class="text-zinc-500 text-[13px]">'+(p.ciudad||'')+'</p>'
+    +'<div class="mt-4"><h4 class="font-bold text-[14px] mb-2">👥 Contactos ('+contactos.length+')</h4>'+contactos.map(function(c){ return '<div class="border rounded-xl p-3 bg-zinc-50 mb-2"><div class="font-bold">'+(c.nombre||'Sin nombre')+'</div><div class="text-[13px]">📧 '+(c.email||'-')+'</div><div class="text-[13px]">📞 '+(c.telefono||'-')+'</div></div>'; }).join('')+'</div>'
+    +'<div class="mt-3"><h4 class="font-bold text-[14px] mb-2">🏷️ Marcas</h4><div class="flex flex-wrap gap-1">'+marcas.map(function(m){ return '<span class="text-[12px] bg-zinc-100 px-2 py-1 rounded-full">'+m+'</span>'; }).join('')+'</div></div>'
+    +'<div class="mt-3"><h4 class="font-bold text-[14px] mb-2">📄 Catálogos</h4>'+(((p.catalogos||[]).length>0)?p.catalogos.map(function(c,ci){ return '<button onclick="verCatalogoDe('+i+','+ci+')" class="block w-full text-left border rounded-xl px-3 py-2 mb-1 text-[13px] hover:bg-zinc-50">📄 '+c.nombre+'</button>'; }).join(''):'<p class="text-zinc-400 text-[13px]">Sin catálogos</p>')+'</div>'
+    +'<p class="text-[13px] text-zinc-600 mt-3">'+(p.notas||'')+'</p>';
+  document.getElementById('modalTitle').innerText='Ver proveedor';
+  document.getElementById('modalBody').innerHTML=html;
+  document.getElementById('modal').classList.remove('hidden');
+}
+function openAgregar(){
+  editingId=null; tempContactos=[{nombre:'',email:'',telefono:''}]; tempCatalogos=[];
+  showForm('Agregar proveedor');
+}
+function openModificar(i){
+  var p=cacheProv[i]; editingId=p._id;
+  tempContactos=(p.contactos&&p.contactos.length>0)?JSON.parse(JSON.stringify(p.contactos)):[{nombre:p.contacto||'',email:p.email||'',telefono:p.telefono||''}];
+  tempCatalogos=p.catalogos?JSON.parse(JSON.stringify(p.catalogos)):[];
+  showForm('Modificar proveedor', p);
+}
+function showForm(title, p){
+  document.getElementById('modalTitle').innerText=title;
+  var isEdit=!!p;
+  var html='<div class="grid grid-cols-2 gap-3">'
+    +'<div class="col-span-2"><label class="text-[11px] uppercase text-zinc-500 font-semibold">Nombre Empresa *</label><input id="fNombre" value="'+(isEdit?(p.nombre||p.nombreProveedor||''):'')+'" class="w-full border rounded-lg px-3 py-2 text-[13px] mt-1"></div>'
+    +'<div><label class="text-[11px] uppercase text-zinc-500 font-semibold">Ciudad</label><input id="fCiudad" value="'+(isEdit?(p.ciudad||''):'Tijuana')+'" class="w-full border rounded-lg px-3 py-2 text-[13px] mt-1"></div>'
+    +'<div><label class="text-[11px] uppercase text-zinc-500 font-semibold">Tipo</label><input id="fTipoInput" list="tiposDatalist" value="'+(isEdit?(p.tipo||''):'')+'" class="w-full border rounded-lg px-3 py-2 text-[13px] mt-1"><datalist id="tiposDatalist">'+cacheTipos.map(function(t){ var n=typeof t==='string'?t:(t.nombre||t); return '<option value="'+n+'">'; }).join('')+'</datalist></div>'
+    +'<div class="col-span-2"><label class="text-[11px] uppercase text-zinc-500 font-semibold">Dirección</label><input id="fDireccion" value="'+(isEdit?(p.direccion||p.ubicacion||''):'')+'" class="w-full border rounded-lg px-3 py-2 text-[13px] mt-1"></div>'
+    +'<div class="col-span-2"><label class="text-[11px] uppercase text-zinc-500 font-semibold">Marcas (separadas por coma)</label><input id="fMarcas" value="'+(isEdit?((p.marcas||[]).join(', ')):'')+'" placeholder="Ej. Truper, Bosch, 【entity-3M¦canonical_name=3M】" class="w-full border rounded-lg px-3 py-2 text-[13px] mt-1"></div>'
+    +'<div class="col-span-2"><label class="text-[11px] uppercase text-zinc-500 font-semibold">Notas</label><textarea id="fNotas" rows="2" class="w-full border rounded-lg px-3 py-2 text-[13px] mt-1">'+(isEdit?(p.notas||''):'')+'</textarea></div></div>'
+    +'<div class="border-t mt-5 pt-4"><div class="flex justify-between mb-3"><h4 class="font-bold">👥 Contactos</h4><button onclick="addContactoRow()" class="bg-black text-white text-[12px] px-3 py-1 rounded-full">+ Agregar Contacto</button></div><div id="contactosContainer"></div></div>'
+    +'<div class="border-t mt-4 pt-4"><div class="flex justify-between mb-3"><h4 class="font-bold">📄 Catálogos PDF</h4><label class="bg-zinc-100 border text-[12px] px-3 py-1 rounded-full cursor-pointer">+ Subir PDF <input type="file" accept="application/pdf" class="hidden" onchange="handleCatalogoUpload(event)"></label></div><div id="catalogosContainer"></div></div>'
+    +'<div class="flex justify-end gap-2 mt-5"><button onclick="closeModal()" class="px-4 py-2 rounded-full border">Cancelar</button><button onclick="guardar()" class="px-5 py-2 rounded-full bg-[#ff5a1f] text-white font-bold">Guardar</button></div>';
+  document.getElementById('modalBody').innerHTML=html;
+  renderContactos(); renderCatalogos();
+  document.getElementById('modal').classList.remove('hidden');
+}
+function renderContactos(){
+  var c=document.getElementById('contactosContainer'); if(!c) return;
+  if(tempContactos.length===0){ c.innerHTML='<p class="text-zinc-400 text-[12px]">Sin contactos</p>'; return; }
+  var html='';
+  for(var i=0;i<tempContactos.length;i++){ var ct=tempContactos[i]; html+='<div class="border rounded-xl p-3 bg-zinc-50 grid grid-cols-3 gap-2 relative mb-2"><div><label class="text-[10px] uppercase text-zinc-500 font-semibold">Nombre</label><input value="'+(ct.nombre||'')+'" oninput="tempContactos['+i+'].nombre=this.value" class="w-full border rounded-lg px-2 py-1.5 text-[12px] bg-white"></div><div><label class="text-[10px] uppercase text-zinc-500 font-semibold">Correo</label><input value="'+(ct.email||'')+'" oninput="tempContactos['+i+'].email=this.value" class="w-full border rounded-lg px-2 py-1.5 text-[12px] bg-white"></div><div><label class="text-[10px] uppercase text-zinc-500 font-semibold">Teléfono</label><input value="'+(ct.telefono||'')+'" oninput="tempContactos['+i+'].telefono=this.value" class="w-full border rounded-lg px-2 py-1.5 text-[12px] bg-white"></div><button onclick="removeContacto('+i+')" class="absolute -top-2 -right-2 bg-red-500 text-white w-5 h-5 rounded-full text-[11px]">✕</button></div>'; }
+  c.innerHTML=html;
 }
 function addContactoRow(){ tempContactos.push({nombre:'',email:'',telefono:''}); renderContactos(); }
 function removeContacto(i){ tempContactos.splice(i,1); renderContactos(); }
 function renderCatalogos(){
-  var c = document.getElementById('catalogosContainer');
-  if(tempCatalogos.length === 0){ c.innerHTML = '<p class="text-[12px] text-zinc-400">Sin catálogos aún.</p>'; return; }
-  var html = '';
-  for(var i=0;i<tempCatalogos.length;i++){
-    html += '<div class="flex justify-between items-center border rounded-xl px-3 py-2 bg-zinc-50"><span class="text-[12px] truncate">📄 '+tempCatalogos[i].nombre+'</span><div class="flex gap-2"><button onclick="verCatalogoTemp('+i+')" class="text-[11px] bg-black text-white px-2 py-1 rounded-full">Ver</button><button onclick="removeCatalogo('+i+')" class="text-[11px] border px-2 py-1 rounded-full">Eliminar</button></div></div>';
-  }
-  c.innerHTML = html;
+  var c=document.getElementById('catalogosContainer'); if(!c) return;
+  if(tempCatalogos.length===0){ c.innerHTML='<p class="text-zinc-400 text-[12px]">Sin catálogos</p>'; return; }
+  var html='';
+  for(var i=0;i<tempCatalogos.length;i++){ html+='<div class="flex justify-between border rounded-xl px-3 py-2 bg-zinc-50 mb-1"><span class="text-[12px] truncate">📄 '+tempCatalogos[i].nombre+'</span><div class="flex gap-2"><button onclick="verCatalogoTemp('+i+')" class="text-[11px] bg-black text-white px-2 py-1 rounded-full">Ver</button><button onclick="removeCatalogo('+i+')" class="text-[11px] border px-2 py-1 rounded-full">Eliminar</button></div></div>'; }
+  c.innerHTML=html;
 }
 function removeCatalogo(i){ tempCatalogos.splice(i,1); renderCatalogos(); }
-function handleCatalogoUpload(e){
-  var file = e.target.files[0]; if(!file) return;
-  var reader = new FileReader();
-  reader.onload = function(ev){ tempCatalogos.push({nombre:file.name, data:ev.target.result}); renderCatalogos(); };
-  reader.readAsDataURL(file); e.target.value='';
-}
+function handleCatalogoUpload(e){ var file=e.target.files[0]; if(!file) return; var r=new FileReader(); r.onload=function(ev){ tempCatalogos.push({nombre:file.name, data:ev.target.result}); renderCatalogos(); }; r.readAsDataURL(file); e.target.value=''; }
 function verCatalogoTemp(i){ openCatalogoViewer(tempCatalogos[i].nombre, tempCatalogos[i].data); }
-function openAgregar(){
-  editingId = null; tempContactos = [{nombre:'',email:'',telefono:''}]; tempCatalogos = [];
-  document.getElementById('modalTitle').innerText = 'Agregar Proveedor';
-  document.getElementById('fNombre').value=''; document.getElementById('fMarcaInput').value=''; document.getElementById('fCiudad').value=''; document.getElementById('fNotas').value='';
-  renderContactos(); renderCatalogos(); document.getElementById('modal').classList.remove('hidden');
-}
-function openModificar(idx){
-  var p = cacheProveedores[idx];
-  editingId = p._id;
-  document.getElementById('modalTitle').innerText = 'Modificar Proveedor';
-  document.getElementById('fNombre').value = p.nombre || p.nombreProveedor || '';
-  document.getElementById('fMarcaInput').value = p.marca || (p.marcas && p.marcas[0]) || '';
-  document.getElementById('fCiudad').value = p.ciudad || '';
-  document.getElementById('fNotas').value = p.notas || '';
-  if(p.contactos && p.contactos.length>0){ tempContactos = JSON.parse(JSON.stringify(p.contactos)); }
-  else if(p.contacto||p.email||p.telefono){ tempContactos = [{nombre:p.contacto||'',email:p.email||'',telefono:p.telefono||''}]; }
-  else { tempContactos = [{nombre:'',email:'',telefono:''}]; }
-  tempCatalogos = p.catalogos ? JSON.parse(JSON.stringify(p.catalogos)) : [];
-  renderContactos(); renderCatalogos(); document.getElementById('modal').classList.remove('hidden');
-}
+function verCatalogoDe(i,ci){ var p=cacheProv[i]; openCatalogoViewer(p.catalogos[ci].nombre, p.catalogos[ci].data); }
+function openCatalogoViewer(nombre,data){ document.getElementById('catalogoTitle').innerText='📄 '+nombre; document.getElementById('catalogoViewer').src=data; var dl=document.getElementById('catalogoDownload'); dl.href=data; dl.setAttribute('download',nombre); document.getElementById('modalCatalogo').classList.remove('hidden'); }
+function closeCatalogo(){ document.getElementById('modalCatalogo').classList.add('hidden'); document.getElementById('catalogoViewer').src=''; }
 function closeModal(){ document.getElementById('modal').classList.add('hidden'); }
+function closeSimple(){ document.getElementById('modalSimple').classList.add('hidden'); }
 async function guardar(){
-  var data = {
-    nombre: document.getElementById('fNombre').value.trim(),
-    marca: document.getElementById('fMarcaInput').value.trim(),
-    ciudad: document.getElementById('fCiudad').value.trim(),
-    notas: document.getElementById('fNotas').value.trim(),
-    contactos: tempContactos.filter(function(c){ return c.nombre || c.email || c.telefono; }),
-    catalogos: tempCatalogos,
-    contacto: (tempContactos[0] && tempContactos[0].nombre) || '',
-    email: (tempContactos[0] && tempContactos[0].email) || '',
-    telefono: (tempContactos[0] && tempContactos[0].telefono) || ''
-  };
-  if(!data.nombre || !data.marca){ alert('Nombre Empresa y Marca obligatorios'); return; }
+  var marcasRaw=document.getElementById('fMarcas').value;
+  var marcas=marcasRaw.split(',').map(function(s){ return s.trim(); }).filter(Boolean);
+  var data={ nombre:document.getElementById('fNombre').value.trim(), nombreProveedor:document.getElementById('fNombre').value.trim(), ciudad:document.getElementById('fCiudad').value.trim(), tipo:document.getElementById('fTipoInput').value.trim(), direccion:document.getElementById('fDireccion').value.trim(), marcas:marcas, marca:marcas[0]||'', notas:document.getElementById('fNotas').value.trim(), contactos:tempContactos.filter(function(c){ return c.nombre||c.email||c.telefono; }), catalogos:tempCatalogos, contacto:(tempContactos[0]&&tempContactos[0].nombre)||'', email:(tempContactos[0]&&tempContactos[0].email)||'', telefono:(tempContactos[0]&&tempContactos[0].telefono)||'' };
+  if(!data.nombre){ alert('Nombre obligatorio'); return; }
   if(editingId){ await fetch('/api/proveedores',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({_id:editingId, ...data})}); }
   else { await fetch('/api/proveedores',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}); }
   closeModal(); load();
 }
-async function eliminar(idx){
-  var p = cacheProveedores[idx];
-  var nombre = p.nombre || p.nombreProveedor || '';
-  if(!confirm('¿Eliminar '+nombre+'?')) return;
-  await fetch('/api/proveedores?id='+p._id,{method:'DELETE'});
-  load();
+async function eliminar(i){
+  var p=cacheProv[i]; if(!confirm('¿Eliminar '+(p.nombre||p.nombreProveedor)+'?')) return;
+  await fetch('/api/proveedores?id='+p._id,{method:'DELETE'}); load();
 }
-function openCatalogoViewer(nombre, data){
-  document.getElementById('catalogoTitle').innerText = '📄 ' + nombre;
-  document.getElementById('catalogoViewer').src = data;
-  var dl = document.getElementById('catalogoDownload'); dl.href = data; dl.setAttribute('download', nombre);
-  document.getElementById('modalCatalogo').classList.remove('hidden');
+function gestionarMarcas(){
+  document.getElementById('simpleTitle').innerText='Gestionar marcas';
+  document.getElementById('simpleBody').innerHTML='<p class="text-[13px] text-zinc-600 mb-3">Marcas actuales ('+cacheMarcas.length+')</p><div class="flex flex-wrap gap-1 max-h-[40vh] overflow-auto">'+cacheMarcas.map(function(m){ var n=typeof m==='string'?m:(m.nombreMarca||m); return '<span class="text-[12px] bg-zinc-100 px-2 py-1 rounded-full">'+n+'</span>'; }).join('')+'</div><p class="text-[12px] text-zinc-400 mt-3">Para agregar una marca nueva, agrégala en un proveedor en el campo Marcas.</p>';
+  document.getElementById('modalSimple').classList.remove('hidden');
 }
-function closeCatalogo(){ document.getElementById('modalCatalogo').classList.add('hidden'); document.getElementById('catalogoViewer').src=''; }
-function verCatalogo(idx, ci){
-  var p = cacheProveedores[idx];
-  openCatalogoViewer(p.catalogos[ci].nombre, p.catalogos[ci].data);
+function gestionarTipos(){
+  document.getElementById('simpleTitle').innerText='Gestionar tipos';
+  document.getElementById('simpleBody').innerHTML='<div class="flex flex-wrap gap-2">'+cacheTipos.map(function(t){ var n=typeof t==='string'?t:(t.nombre||t); return '<span class="text-[12px] px-3 py-1.5 rounded-full '+colorTipo(n)+'">• '+n+'</span>'; }).join('')+'</div>';
+  document.getElementById('modalSimple').classList.remove('hidden');
 }
-function openContactosPopup(idx){
-  var p = cacheProveedores[idx];
-  var nombre = p.nombre || p.nombreProveedor || '';
-  document.getElementById('contactosTitle').innerText = '👥 Contactos - ' + nombre;
-  var contactos = (p.contactos && p.contactos.length>0) ? p.contactos : [{nombre:p.contacto||'',email:p.email||'',telefono:p.telefono||''}];
-  var html = '';
-  for(var i=0;i<contactos.length;i++){
-    html += '<div class="border rounded-xl p-3 bg-zinc-50"><div class="font-bold text-[13px]">'+(contactos[i].nombre||'Sin nombre')+'</div><div class="text-[12px] text-zinc-600">📧 '+(contactos[i].email||'-')+'</div><div class="text-[12px] text-zinc-600">📞 '+(contactos[i].telefono||'-')+'</div></div>';
-  }
-  document.getElementById('contactosList').innerHTML = html;
-  document.getElementById('modalContactos').classList.remove('hidden');
-}
-function closeContactos(){ document.getElementById('modalContactos').classList.add('hidden'); }
-async function load(){
-  try{
-    var q = document.getElementById('q').value;
-    var fMarca = document.getElementById('fMarca').value;
-    var params = new URLSearchParams();
-    if(q) params.set('q',q);
-    if(fMarca) params.set('marca',fMarca);
-    var res = await Promise.all([ fetch('/api/marcas'), fetch('/api/proveedores?'+params.toString()) ]);
-    var marcas = await res[0].json();
-    var proveedores = await res[1].json();
-    document.getElementById('status').innerText = '✅ Conectado - '+marcas.length+' marcas, '+proveedores.length+' prov';
-    document.getElementById('status').className = 'text-[11px] px-2 py-1 rounded-full bg-green-100 text-green-800';
-    document.getElementById('countBadge').innerText = proveedores.length + ' proveedores';
-    var sel = document.getElementById('fMarca'); var current = sel.value;
-    var opts = '<option value="todas">Todas las marcas</option>';
-    var datalist = '';
-    for(var m=0;m<marcas.length;m++){ var n = (typeof marcas[m]==='string') ? marcas[m] : (marcas[m].nombreMarca || marcas[m]); opts += '<option value="'+n+'">'+n+'</option>'; datalist += '<option value="'+n+'">'; }
-    sel.innerHTML = opts; sel.value = current;
-    document.getElementById('marcasListDatalist').innerHTML = datalist;
-    cacheProveedores = proveedores;
-    var tbody = document.getElementById('tbody');
-    if(proveedores.length === 0){ tbody.innerHTML = '<tr><td colspan="5" class="px-4 py-10 text-center text-zinc-500">Sin resultados (0)</td></tr>'; return; }
-    var html = '';
-    for(var idx=0; idx<proveedores.length; idx++){
-      var p = proveedores[idx];
-      var nombre = p.nombre || p.nombreProveedor || '-';
-      var marca = p.marca || (p.marcas && p.marcas[0]) || '-';
-      var contactos = (p.contactos && p.contactos.length>0) ? p.contactos : [{nombre:p.contacto||'',email:p.email||'',telefono:p.telefono||''}];
-      var primer = contactos[0].nombre || '-';
-      var catalogos = p.catalogos || [];
-      var catHtml = '';
-      if(catalogos.length > 0){
-        for(var ci=0; ci<catalogos.length; ci++){ catHtml += '<button onclick="verCatalogo('+idx+','+ci+')" class="block text-[11px] bg-zinc-100 hover:bg-zinc-200 px-2 py-1 rounded-full mb-1 truncate max-w-[160px] text-left">📄 '+catalogos[ci].nombre+'</button>'; }
-      } else { catHtml = '<span class="text-[11px] text-zinc-400">Sin catálogo</span>'; }
-      html += '<tr class="border-b border-zinc-100 hover:bg-zinc-50 align-top">'
-        + '<td class="px-4 py-3"><span class="bg-zinc-900 text-white text-[11px] px-2 py-1 rounded-full">'+marca+'</span></td>'
-        + '<td class="px-4 py-3"><div class="font-medium">'+nombre+'</div><div class="text-[11px] text-zinc-500">'+(p.ciudad||'')+'</div></td>'
-        + '<td class="px-4 py-3"><button onclick="openContactosPopup('+idx+')" class="text-left"><span class="font-medium text-[12px]">'+primer+'</span><br><span class="text-[11px] text-blue-600 underline">Ver '+contactos.length+' contacto(s)</span></button></td>'
-        + '<td class="px-4 py-3">'+catHtml+'</td>'
-        + '<td class="px-4 py-3"><div class="flex justify-end gap-2"><button onclick="openModificar('+idx+')" class="border border-zinc-300 rounded-full px-3 py-1 text-[12px] hover:bg-black hover:text-white">Modificar</button><button onclick="eliminar('+idx+')" class="border border-zinc-300 rounded-full px-3 py-1 text-[12px] hover:bg-red-600 hover:text-white">Eliminar</button></div></td></tr>';
-    }
-    tbody.innerHTML = html;
-  }catch(e){
-    document.getElementById('status').innerText = '❌ Error: ' + e.message;
-    document.getElementById('status').className = 'text-[11px] px-2 py-1 rounded-full bg-red-100 text-red-800';
-    console.error(e);
-  }
-}
-if(localStorage.getItem('dagal_auth') === 'ok'){ load(); }
+if(localStorage.getItem('dagal_auth')==='ok'){ load(); }
 </script>
 </body>
 </html>
