@@ -6,20 +6,14 @@
 <title>Base de Datos Proveedores - Privado</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <style>
-  .login-bg{
-    background-image: url('fondo.jpg');
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
-  }
-  .login-overlay{ background: rgba(0,0,0,0.45); }
+  .login-bg{ background-image:url('fondo.jpg'); background-size:cover; background-position:center; background-repeat:no-repeat; }
+  .login-overlay{ background:rgba(0,0,0,0.45); }
 </style>
 </head>
 <body class="bg-[#fbfaf8] min-h-screen">
 
-<!-- LOGIN CON TU IMAGEN DE FONDO -->
-
-  <div id="login" class="login-bg min-h-screen flex items-center justify-center p-4 relative">
+<!-- LOGIN -->
+<div id="login" class="login-bg min-h-screen flex items-center justify-center p-4 relative">
   <div class="login-overlay absolute inset-0 pointer-events-none"></div>
   <div class="relative z-10 bg-white/95 backdrop-blur max-w-sm w-full rounded-2xl shadow-2xl border border-zinc-200 p-8">
     <div class="text-center mb-6">
@@ -28,9 +22,8 @@
       <p class="text-zinc-500 text-[12px] mt-1">Acceso privado - DagalTeam</p>
     </div>
     <input id="pass" type="password" placeholder="Contraseña" autocomplete="current-password" class="w-full border border-zinc-300 rounded-xl px-4 py-3 focus:border-black outline-none mb-3 text-sm">
-    <button id="btnEntrar" type="button" onclick="entrar()" class="w-full bg-black text-white rounded-xl py-3 font-medium hover:bg-zinc-800 text-sm cursor-pointer">Entrar</button>
-    <p id="error" class="text-red-500 text-sm mt-3 hidden text-center">Contraseña incorrecta - intenta de nuevo</p>
-    <p id="debug" class="text-[11px] text-zinc-400 text-center mt-2"></p>
+    <button id="btnEntrar" type="button" class="w-full bg-black text-white rounded-xl py-3 font-medium hover:bg-zinc-800 text-sm cursor-pointer">Entrar</button>
+    <p id="error" class="text-red-500 text-sm mt-3 hidden text-center">Contraseña incorrecta</p>
   </div>
 </div>
 
@@ -46,18 +39,14 @@
       <button onclick="logout()" class="text-[11px] text-zinc-500">Salir</button>
     </div>
   </div>
-
   <div class="max-w-[1400px] mx-auto p-6">
     <div class="flex flex-wrap gap-3 justify-between mb-5">
       <div class="flex gap-2">
         <input id="q" oninput="load()" placeholder="Buscar nombre, contacto, marca..." class="border border-zinc-300 rounded-full px-4 py-2 text-[13px] w-[280px] bg-white focus:outline-none focus:border-black">
-        <select id="fMarca" onchange="load()" class="border border-zinc-300 rounded-full px-4 py-2 text-[13px] bg-white">
-          <option value="todas">Todas las marcas</option>
-        </select>
+        <select id="fMarca" onchange="load()" class="border border-zinc-300 rounded-full px-4 py-2 text-[13px] bg-white"><option value="todas">Todas las marcas</option></select>
       </div>
       <button onclick="openAgregar()" class="bg-black text-white rounded-full px-5 py-2 text-[13px] font-medium hover:bg-zinc-800">+ Agregar Proveedor</button>
     </div>
-
     <div class="bg-white border border-zinc-200 rounded-2xl overflow-hidden">
       <div class="overflow-auto">
         <table class="w-full text-[13px]">
@@ -104,158 +93,4 @@
         <button onclick="guardar()" class="px-5 py-2 rounded-full bg-black text-white text-[13px]">Guardar</button>
       </div>
     </div>
-  </div>
-</div>
-
-<!-- POPUP CATALOGO -->
-<div id="modalCatalogo" class="hidden fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-[60] p-4">
-  <div class="bg-white rounded-2xl w-full max-w-[900px] h-[90vh] flex flex-col overflow-hidden">
-    <div class="px-5 py-3 border-b flex justify-between items-center">
-      <h3 id="catalogoTitle" class="font-semibold text-[14px] truncate">Catálogo</h3>
-      <div class="flex gap-2">
-        <a id="catalogoDownload" href="#" download target="_blank" class="text-[12px] border px-3 py-1 rounded-full">Descargar</a>
-        <button onclick="closeCatalogo()" class="text-zinc-500 text-lg leading-none">✕</button>
-      </div>
-    </div>
-    <iframe id="catalogoViewer" class="w-full flex-1 border-0" src=""></iframe>
-  </div>
-</div>
-
-<!-- POPUP CONTACTOS -->
-<div id="modalContactos" class="hidden fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center z-[60] p-4">
-  <div class="bg-white rounded-2xl w-full max-w-[520px] border shadow-xl">
-    <div class="px-6 py-4 border-b flex justify-between"><h3 id="contactosTitle" class="font-semibold text-[14px]">Contactos</h3><button onclick="closeContactos()">✕</button></div>
-    <div id="contactosList" class="p-6 space-y-3 max-h-[60vh] overflow-auto"></div>
-  </div>
-</div>
-
-<script>
-const PASS = "Dagal2026Prv";
-let editingId = null;
-let tempContactos = [];
-let tempCatalogos = [];
-
-function entrar(){
-  const v = document.getElementById('pass').value.trim();
-  console.log('Intentando entrar con:', v);
-  if(v === PASS){
-    localStorage.setItem('dagal_auth','ok');
-    document.getElementById('error').classList.add('hidden');
-    showApp();
-  } else {
-    document.getElementById('error').classList.remove('hidden');
-    document.getElementById('debug').innerText = 'Si no entra, borra caché con Ctrl+Shift+R';
-  }
-}
-window.entrar = entrar;
-function showApp(){ document.getElementById('login').classList.add('hidden'); document.getElementById('app').classList.remove('hidden'); load(); }
-function logout(){ localStorage.removeItem('dagal_auth'); location.reload(); }
-
-document.addEventListener('DOMContentLoaded', ()=>{
-  const btn = document.getElementById('btnEntrar');
-  if(btn) btn.addEventListener('click', entrar);
-  const passInput = document.getElementById('pass');
-  if(passInput) passInput.addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); entrar(); }});
-  if(localStorage.getItem('dagal_auth')==='ok') showApp();
-});
-
-function renderContactos(){
-  const c=document.getElementById('contactosContainer');
-  if(tempContactos.length===0) c.innerHTML='<p class="text-[12px] text-zinc-400">Sin contactos aún.</p>';
-  else c.innerHTML=tempContactos.map((ct,i)=>`
-    <div class="border rounded-xl p-3 bg-zinc-50 grid grid-cols-3 gap-2 relative">
-      <div><label class="text-[10px] uppercase text-zinc-500 font-semibold">Nombre</label><input value="${ct.nombre||''}" oninput="tempContactos[${i}].nombre=this.value" placeholder="Ej. Carlos Mendez" class="w-full border rounded-lg px-2 py-1.5 text-[12px] bg-white"></div>
-      <div><label class="text-[10px] uppercase text-zinc-500 font-semibold">Correo</label><input value="${ct.email||''}" oninput="tempContactos[${i}].email=this.value" placeholder="correo@empresa.com" class="w-full border rounded-lg px-2 py-1.5 text-[12px] bg-white"></div>
-      <div><label class="text-[10px] uppercase text-zinc-500 font-semibold">Teléfono</label><input value="${ct.telefono||''}" oninput="tempContactos[${i}].telefono=this.value" placeholder="664-123-4567" class="w-full border rounded-lg px-2 py-1.5 text-[12px] bg-white"></div>
-      <button onclick="removeContacto(${i})" class="absolute -top-2 -right-2 bg-red-500 text-white w-5 h-5 rounded-full text-[11px]">✕</button>
-    </div>`).join('');
-}
-function addContactoRow(){ tempContactos.push({nombre:'',email:'',telefono:''}); renderContactos(); }
-function removeContacto(i){ tempContactos.splice(i,1); renderContactos(); }
-
-function renderCatalogos(){
-  const c=document.getElementById('catalogosContainer');
-  if(tempCatalogos.length===0) c.innerHTML='<p class="text-[12px] text-zinc-400">Sin catálogos aún.</p>';
-  else c.innerHTML=tempCatalogos.map((cat,i)=>`
-    <div class="flex justify-between items-center border rounded-xl px-3 py-2 bg-zinc-50">
-      <span class="text-[12px] truncate">📄 ${cat.nombre}</span>
-      <div class="flex gap-2">
-        <button onclick="verCatalogoTemp(${i})" class="text-[11px] bg-black text-white px-2 py-1 rounded-full">Ver</button>
-        <button onclick="removeCatalogo(${i})" class="text-[11px] border px-2 py-1 rounded-full">Eliminar</button>
-      </div>
-    </div>`).join('');
-}
-function removeCatalogo(i){ tempCatalogos.splice(i,1); renderCatalogos(); }
-function handleCatalogoUpload(e){
-  const file=e.target.files[0]; if(!file) return;
-  const reader=new FileReader();
-  reader.onload=function(ev){ tempCatalogos.push({nombre:file.name, data:[STRIPPED] renderCatalogos(); };
-  reader.readAsDataURL(file); e.target.value='';
-}
-function verCatalogoTemp(i){ const cat=tempCatalogos[i]; openCatalogoViewer(cat.nombre, cat.data); }
-
-function openAgregar(){
-  editingId=null; tempContactos=[{nombre:'',email:'',telefono:''}]; tempCatalogos=[];
-  document.getElementById('modalTitle').innerText='Agregar Proveedor';
-  document.getElementById('fNombre').value=''; document.getElementById('fMarcaInput').value=''; document.getElementById('fCiudad').value=''; document.getElementById('fNotas').value='';
-  renderContactos(); renderCatalogos(); document.getElementById('modal').classList.remove('hidden');
-}
-function openModificar(p){
-  editingId=p._id;
-  document.getElementById('modalTitle').innerText='Modificar Proveedor';
-  document.getElementById('fNombre').value=p.nombre||p.nombreProveedor||'';
-  document.getElementById('fMarcaInput').value=p.marca||(p.marcas&&p.marcas[0])||'';
-  document.getElementById('fCiudad').value=p.ciudad||'';
-  document.getElementById('fNotas').value=p.notas||'';
-  if(p.contactos && p.contactos.length>0) tempContactos=[...p.contactos];
-  else if(p.contacto||p.email||p.telefono) tempContactos=[{nombre:p.contacto||'',email:p.email||'',telefono:p.telefono||''}];
-  else tempContactos=[{nombre:'',email:'',telefono:''}];
-  tempCatalogos = p.catalogos ? [...p.catalogos] : [];
-  renderContactos(); renderCatalogos(); document.getElementById('modal').classList.remove('hidden');
-}
-function closeModal(){ document.getElementById('modal').classList.add('hidden'); }
-async function guardar(){
-  const data={ nombre: document.getElementById('fNombre').value.trim(), marca: document.getElementById('fMarcaInput').value.trim(), ciudad: document.getElementById('fCiudad').value.trim(), notas: document.getElementById('fNotas').value.trim(), contactos: tempContactos.filter(c=>c.nombre||c.email||c.telefono), catalogos: tempCatalogos, contacto: tempContactos[0]?.nombre||'', email: tempContactos[0]?.email||'', telefono: tempContactos[0]?.telefono||'', };
-  if(!data.nombre ||!data.marca){ alert('Nombre Empresa y Marca obligatorios'); return; }
-  if(editingId){ await fetch('/api/proveedores',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({_id:editingId,...data})}); }
-  else{ await fetch('/api/proveedores',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}); }
-  closeModal(); load();
-}
-async function eliminar(id, nombre){ if(!confirm('¿Eliminar '+nombre+'?')) return; await fetch('/api/proveedores?id='+id,{method:'DELETE'}); load(); }
-function openCatalogoViewer(nombre, data){ document.getElementById('catalogoTitle').innerText='📄 '+nombre; document.getElementById('catalogoViewer').src=data; document.getElementById('catalogoDownload').href=data; document.getElementById('catalogoDownload').setAttribute('download', nombre); document.getElementById('modalCatalogo').classList.remove('hidden'); }
-function closeCatalogo(){ document.getElementById('modalCatalogo').classList.add('hidden'); document.getElementById('catalogoViewer').src=''; }
-function openContactosPopup(p){ const nombre=p.nombre||p.nombreProveedor; document.getElementById('contactosTitle').innerText='👥 Contactos - '+nombre; const contactos = p.contactos && p.contactos.length>0 ? p.contactos : [{nombre:p.contacto||'',email:p.email||'',telefono:p.telefono||''}]; document.getElementById('contactosList').innerHTML=contactos.map(c=>`<div class="border rounded-xl p-3 bg-zinc-50"><div class="font-bold text-[13px]">${c.nombre||'Sin nombre'}</div><div class="text-[12px] text-zinc-600">📧 ${c.email||'-'}</div><div class="text-[12px] text-zinc-600">📞 ${c.telefono||'-'}</div></div>`).join(''); document.getElementById('modalContactos').classList.remove('hidden'); }
-function closeContactos(){ document.getElementById('modalContactos').classList.add('hidden'); }
-async function load(){
-  try{
-    const q=document.getElementById('q').value; const fMarca=document.getElementById('fMarca').value;
-    const params=new URLSearchParams(); if(q) params.set('q',q); if(fMarca) params.set('marca',fMarca);
-    const [marcasRes, provRes] = await Promise.all([ fetch('/api/marcas'), fetch('/api/proveedores?'+params.toString()) ]);
-    const marcas = await marcasRes.json(); const proveedores = await provRes.json();
-    document.getElementById('status').innerText='✅ Conectado - '+marcas.length+' marcas, '+proveedores.length+' prov';
-    document.getElementById('status').className='text-[11px] px-2 py-1 rounded-full bg-green-100 text-green-800';
-    document.getElementById('countBadge').innerText=proveedores.length+' proveedores';
-    const sel=document.getElementById('fMarca'); const current=sel.value;
-    sel.innerHTML='<option value="todas">Todas las marcas</option>'+marcas.map(m=>{ const n=typeof m==='string'?m:(m.nombreMarca||m); return `<option value="${n}">${n}</option>`; }).join(''); sel.value=current;
-    document.getElementById('marcasListDatalist').innerHTML=marcas.map(m=>{ const n=typeof m==='string'?m:(m.nombreMarca||m); return `<option value="${n}">`; }).join('');
-    const tbody=document.getElementById('tbody'); window._proveedoresCache = proveedores;
-    if(proveedores.length===0){ tbody.innerHTML='<tr><td colspan="5" class="px-4 py-10 text-center text-zinc-500">Sin resultados (0)</td></tr>'; }
-    else{
-      tbody.innerHTML=proveedores.map((p,idx)=>{
-        const nombre=p.nombre||p.nombreProveedor||'-'; const marca=p.marca||(p.marcas&&p.marcas[0])||'-';
-        const contactos = p.contactos && p.contactos.length>0 ? p.contactos : [{nombre:p.contacto||'',email:p.email||'',telefono:p.telefono||''}];
-        const primerContacto = contactos[0]?.nombre || '-'; const catalogos = p.catalogos || [];
-        return `<tr class="border-b border-zinc-100 hover:bg-zinc-50 align-top">
-          <td class="px-4 py-3"><span class="bg-zinc-900 text-white text-[11px] px-2 py-1 rounded-full">${marca}</span></td>
-          <td class="px-4 py-3"><div class="font-medium">${nombre}</div><div class="text-[11px] text-zinc-500">${p.ciudad||''}</div></td>
-          <td class="px-4 py-3"><button onclick="openContactosPopup(window._proveedoresCache[${idx}])" class="text-left"><span class="font-medium text-[12px]">${primerContacto}</span><br><span class="text-[11px] text-blue-600 underline">Ver ${contactos.length} contacto(s)</span></button></td>
-          <td class="px-4 py-3">${catalogos.length>0 ? catalogos.map((c,ci)=>`<button onclick="openCatalogoViewer('${c.nombre.replace(/'/g,"")}', window._proveedoresCache[${idx}].catalogos[${ci}].data)" class="block text-[11px] bg-zinc-100 hover:bg-zinc-200 px-2 py-1 rounded-full mb-1 truncate max-w-[160px] text-left">📄 ${c.nombre}</button>`).join('') : '<span class="text-[11px] text-zinc-400">Sin catálogo</span>'}</td>
-          <td class="px-4 py-3"><div class="flex justify-end gap-2"><button onclick="openModificar(window._proveedoresCache[${idx}])" class="border border-zinc-300 rounded-full px-3 py-1 text-[12px] hover:bg-black hover:text-white">Modificar</button><button onclick="eliminar('${p._id}','${nombre.replace(/'/g,"")}')" class="border border-zinc-300 rounded-full px-3 py-1 text-[12px] hover:bg-red-600 hover:text-white">Eliminar</button></div></td>
-        </tr>`;
-      }).join('');
-    }
-  }catch(e){ document.getElementById('status').innerText='❌ Error: '+e.message; document.getElementById('status').className='text-[11px] px-2 py-1 rounded-full bg-red-100 text-red-800'; console.error(e); }
-}
-</script>
-</body>
-</html>
+  </div
