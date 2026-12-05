@@ -1,69 +1,76 @@
-import { connectDB } from './_db.js';
-import mongoose from 'mongoose';
-const TipoSchema = new mongoose.Schema({
-  nombre: { type: String, required: true, unique: true },
-  descripcion: String,
-  color: { type: String, default: 'general' }
-}, { collection: 'tiposProveedor', timestamps: true });
-const Tipo = mongoose.models.TipoProveedor || mongoose.model('TipoProveedor', TipoSchema);
-export default async function handler(req,res){
+// api/tipos.js — MEJORA 5A
+// Usa el modelo de _db.js, ya no regresa tipos falsos
+
+import { connectDB, TipoProveedor } from './_db.js';
+
+export default async function handler(req, res){
   await connectDB();
-  if(req.method==='GET'){
-    const tipos = await Tipo.find().sort({ nombre: 1 });
-    if(tipos.length===0){
-      return res.status(200).json([
-        { nombre: 'electrico', _id: 'electrico', color: 'electrico' },
-        { nombre: 'electronico', _id: 'electronico', color: 'electronico' },
-        { nombre: 'mecanico', _id: 'mecanico', color: 'mecanico' },
-        { nombre: 'materia prima', _id: 'materia prima', color: 'materia' },
-        { nombre: 'general', _id: 'general', color: 'general' }
-      ]);
-    }
+
+  if(req.method === 'GET'){
+    const tipos = await TipoProveedor.find().sort({ nombre: 1 });
+    // Si no hay tipos, regresa [] vacío, ya no inventa 5 tipos falsos
     return res.status(200).json(tipos);
   }
-  if(req.method==='POST'){
+
+  if(req.method === 'POST'){
     try{
-      const { nombre, descripcion, color } = req.body;
+      const { nombre, descripcion, color } = req.body || {};
       if(!nombre) return res.status(400).json({ error: 'nombre requerido' });
       const nombreNorm = nombre.toLowerCase().trim();
-      const colorFinal = (color||nombreNorm).toLowerCase().trim();
-      const existe = await Tipo.findOne({ nombre: nombreNorm });
+      const colorFinal = (color || nombreNorm).toLowerCase().trim();
+
+      const existe = await TipoProveedor.findOne({ nombre: nombreNorm });
       if(existe){
         existe.color = colorFinal;
-        if(descripcion) existe.descripcion = descripcion;
+        if(descripcion !== undefined) existe.descripcion = descripcion;
         await existe.save();
         return res.status(200).json(existe);
       }
-      const nuevo = await Tipo.create({ nombre: nombreNorm, descripcion: (descripcion||'').trim(), color: colorFinal });
+      const nuevo = await TipoProveedor.create({
+        nombre: nombreNorm,
+        descripcion: (descripcion || '').trim(),
+        color: colorFinal
+      });
       return res.status(201).json(nuevo);
     }catch(e){
-      if(e.code===11000){
-        const existente = await Tipo.findOne({ nombre: req.body.nombre.toLowerCase().trim() });
+      if(e.code === 11000){
+        const existente = await TipoProveedor.findOne({ nombre: (req.body.nombre || '').toLowerCase().trim() });
         return res.status(200).json(existente);
       }
       return res.status(500).json({ error: e.message });
     }
   }
-  if(req.method==='PUT'){
+
+  if(req.method === 'PUT'){
     try{
       const { id } = req.query;
       if(!id) return res.status(400).json({ error: 'Falta id' });
-      const { nombre, descripcion, color } = req.body;
+      const { nombre, descripcion, color } = req.body || {};
+
+      // Busca por _id real, y si no es ObjectId, busca por nombre
       let doc = null;
-      try{ doc = await Tipo.findById(id); }catch{ doc = await Tipo.findOne({ nombre: id }); }
+      try{ doc = await TipoProveedor.findById(id); }catch{ doc = null; }
+      if(!doc) doc = await TipoProveedor.findOne({ nombre: id });
+
       if(!doc) return res.status(404).json({ error: 'Tipo no encontrado' });
       if(nombre) doc.nombre = nombre.toLowerCase().trim();
-      if(descripcion!==undefined) doc.descripcion = descripcion;
+      if(descripcion !== undefined) doc.descripcion = descripcion;
       if(color) doc.color = color.toLowerCase().trim();
       await doc.save();
       return res.status(200).json(doc);
     }catch(e){ return res.status(500).json({ error: e.message }); }
   }
-  if(req.method==='DELETE'){
-    const { id } = req.query;
-    if(!id) return res.status(400).json({error:'falta id'});
-    try{ await Tipo.findByIdAndDelete(id); }catch{ await Tipo.findOneAndDelete({ nombre: id }); }
-    return res.json({ok:true});
+
+  if(req.method === 'DELETE'){
+    try{
+      const { id } = req.query;
+      if(!id) return res.status(400).json({ error: 'falta id' });
+      let borrado = null;
+      try{ borrado = await TipoProveedor.findByIdAndDelete(id); }catch{ borrado = null; }
+      if(!borrado) await TipoProveedor.findOneAndDelete({ nombre: id });
+      return res.json({ ok: true });
+    }catch(e){ return res.status(500).json({ error: e.message }); }
   }
-  return res.status(405).json({error:'Method not allowed'});
+
+  return res.status(405).json({ error: 'Method not allowed' });
 }

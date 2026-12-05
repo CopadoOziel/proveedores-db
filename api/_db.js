@@ -1,3 +1,7 @@
+// api/_db.js — MEJORA 1
+// Solo renombrado de db.js -> _db.js + agregados contactos y catalogoPDF
+// No cambia diseño, no cambia conexión, no cambia campos actuales
+
 import mongoose from 'mongoose';
 
 let cached = global.mongoose;
@@ -19,6 +23,23 @@ const marcaSchema = new mongoose.Schema({
   pais: { type: String, default: '' }
 }, { collection: 'marcas', timestamps: true });
 
+// NUEVO: contactos múltiples por empresa
+const contactoSchema = new mongoose.Schema({
+  nombre: { type: String, default: '' },
+  puesto: { type: String, default: '' },
+  telefono: { type: String, default: '' },
+  correo: { type: String, default: '' },
+}, { _id: false });
+
+// NUEVO: catálogo PDF guardado en 【entity-MongoDB¦canonical_name=MongoDB】
+const catalogoSchema = new mongoose.Schema({
+  fileName: { type: String, default: '' },
+  data: { type: String, default: '' }, // base64
+  mime: { type: String, default: 'application/pdf' },
+  size: { type: Number, default: 0 },
+  uploadedAt: { type: Date, default: Date.now },
+}, { _id: false });
+
 const ProveedorSchema = new mongoose.Schema({
   nombreProveedor: { type: String, required: true },
   nombre: { type: String },
@@ -35,7 +56,11 @@ const ProveedorSchema = new mongoose.Schema({
   montoEnvio: String,
   incoterm: String,
   estatus: { type: String, default: 'Activo' },
-  activo: { type: Boolean, default: true }
+  activo: { type: Boolean, default: true },
+  // NUEVOS CAMPOS — los viejos quedan igual
+  contactos: [contactoSchema],
+  catalogoURL: { type: String, default: '' },
+  catalogoPDF: catalogoSchema,
 }, { collection: 'proveedores', timestamps: true });
 
 const TipoSchema = new mongoose.Schema({
