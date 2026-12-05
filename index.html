@@ -6,13 +6,10 @@
 <title>Proveedores</title>
 <style>
 body{margin:0;font-family:Arial;background:#f4f1ea}
-#lock{position:fixed;inset:0;background:#000;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;z-index:99}
-#lock input{padding:12px;width:260px;text-align:center}
-#lock button{background:#ff4d12;color:#fff;border:0;padding:12px 20px;cursor:pointer;font-weight:bold}
 header{background:#fff;padding:14px 18px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
 button{cursor:pointer;padding:8px 12px;border-radius:20px;border:1px solid #ddd;background:#fff}
 .btnN{background:#000;color:#fff}.btnO{background:#ff4d12;color:#fff;border-color:#ff4d12}
-input,select,textarea{width:100%;padding:9px;border:1px solid #ddd;border-radius:8px;box-sizing:border-box}
+input,select{width:100%;padding:9px;border:1px solid #ddd;border-radius:8px;box-sizing:border-box}
 .grid{max-width:1100px;margin:16px auto;padding:0 14px;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
 .card{background:#fff;border:1px solid #ddd;border-radius:14px;padding:14px}
 .badge{display:inline-block;background:#eee;padding:3px 8px;border-radius:20px;font-size:11px;margin:2px}
@@ -24,8 +21,6 @@ input,select,textarea{width:100%;padding:9px;border:1px solid #ddd;border-radius
 </style>
 </head>
 <body>
-<div id="lock"><div style="font-size:40px">🔒</div><h2>Proveedores</h2><input id="lockPass" type="password" placeholder="Contraseña"><button onclick="unlock()">Entrar</button><div id="lockMsg" style="color:#ff7777"></div></div>
-
 <header><h2 style="margin:0">Proveedores</h2><div><button class="btnN" onclick="openAdd()">+ Agregar</button> <button onclick="openMarcas()">Marcas</button> <button onclick="openTipos()">Tipos</button></div></header>
 <div style="max-width:1100px;margin:14px auto 0;padding:0 14px;display:flex;gap:8px"><input id="q" placeholder="Buscar proveedor, marca, ciudad..." oninput="render()"><select id="fT" onchange="render()" style="max-width:180px"><option value="todos">Todos</option></select><span id="cnt"></span></div>
 <div id="grid" class="grid"></div>
@@ -37,61 +32,4 @@ input,select,textarea{width:100%;padding:9px;border:1px solid #ddd;border-radius
 <div class="row" style="margin-top:8px"><div><label>Contacto principal</label><input id="f_contacto"></div><div><label>Teléfono</label><input id="f_tel"></div></div>
 <label style="margin-top:8px;display:block">Correo</label><input id="f_correo">
 <label style="margin-top:8px;display:block">Ubicación</label><input id="f_ubi">
-<div style="border:1px solid #ddd;border-radius:10px;padding:10px;margin-top:10px"><b>👥 Contactos <span id="cCnt">0</span></b> <button type="button" class="btnN" onclick="addC()">+ Persona</button><div id="cList" style="margin-top:8px"></div></div>
-<div style="background:#f5f2ec;border-radius:10px;padding:10px;margin-top:10px"><b>💳 Crédito y envío</b><div class="row" style="margin-top:8px"><div><label>Tiempo crédito</label><select id="f_tc"><option value="">Sin crédito</option><option>Contado</option><option>7 días</option><option>15 días</option><option>30 días</option><option>60 días</option><option>90 días</option></select></div><div><label>Monto crédito</label><input id="f_mc"></div></div><div class="row" style="margin-top:8px"><div><label>Monto envío</label><input id="f_me"></div><div><label>Incoterm</label><select id="f_inc"><option value="">-</option><option>EXW</option><option>FCA</option><option>FOB</option><option>CIF</option><option>DAP</option><option>DDP</option></select></div></div></div>
-<div style="background:#fff7ed;border-radius:10px;padding:10px;margin-top:10px"><b>📄 Catálogo PDF</b><input type="file" id="f_file" accept=".pdf" onchange="loadPDF(this)"><div id="f_pdfMsg" style="font-size:11px"></div><label style="margin-top:8px;display:block">O link</label><input id="f_url"></div>
-<div style="border:1px solid #ddd;border-radius:10px;padding:10px;margin-top:10px"><b>Marcas <span id="mCnt">0</span></b><input id="qM" placeholder="Buscar marca..." oninput="renderM()" style="margin-top:6px"><div id="mList" style="max-height:150px;overflow:auto;margin-top:6px"></div></div>
-<div style="text-align:right;margin-top:12px"><button onclick="closeM('mForm')">Cancelar</button> <button class="btnO" onclick="save()">Guardar</button></div>
-</div></div>
-
-<div id="mVer" class="modal"><div class="box"><h3 id="v_n"></h3><div id="v_info"></div><div id="v_contactos" style="margin-top:10px"></div><div id="v_cat" style="margin-top:10px"></div><div id="v_marcas" style="margin-top:10px"></div><div style="text-align:right;margin-top:12px"><button onclick="closeM('mVer')">Cerrar</button> <button class="btnN" id="btnEdit">Editar</button></div></div></div>
-<div id="mMar" class="modal"><div class="box"><h3>Marcas</h3><div style="display:flex;gap:6px"><input id="nMarca" placeholder="Nueva marca"><button class="btnO" onclick="addMarca()">Agregar</button></div><div id="lMarcas" style="margin-top:10px"></div><button onclick="closeM('mMar')">Cerrar</button></div></div>
-<div id="mTip" class="modal"><div class="box"><h3>Tipos</h3><div style="display:flex;gap:6px"><input id="nTipo" placeholder="Nuevo tipo"><input id="nColor" type="color" style="max-width:60px"><button class="btnO" onclick="addTipo()">Agregar</button></div><div id="lTipos" style="margin-top:10px"></div><button onclick="closeM('mTip')">Cerrar</button></div></div>
-<div id="toast" style="position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#000;color:#fff;padding:9px 14px;border-radius:20px;display:none"></div>
-
-<script>
-let P=[],M=[],T=[],editId=null,selM=new Set(),contacts=[],pdfFile=null,pdfDel=false;
-function toast(m){let t=document.getElementById('toast');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',2200)}
-function closeM(id){document.getElementById(id).classList.remove('open')}
-async function unlock(){
- let msg=document.getElementById('lockMsg');let pass=document.getElementById('lockPass').value;
- if(!pass){msg.textContent='Escribe la contraseña';return}
- msg.textContent='Verificando...';
- try{
-  let r=await fetch('/api/auth',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:pass})});
-  let j={};try{j=await r.json()}catch(e){}
-  if(r.ok&&j.ok){document.getElementById('lock').style.display='none';loadAll()}
-  else msg.textContent='Error '+r.status+': '+(j.error||'Incorrecta');
- }catch(e){msg.textContent='No conecta con /api/auth: '+e.message}
-}
-async function loadAll(){
- let p=await fetch('/api/proveedores').then(r=>r.json());let m=await fetch('/api/marcas').then(r=>r.json());let t=await fetch('/api/tipos').then(r=>r.json());
- P=Array.isArray(p)?p:[];M=Array.isArray(m)?m:[];T=Array.isArray(t)?t:[];
- document.getElementById('fT').innerHTML='<option value="todos">Todos</option>'+T.map(x=>'<option value="'+x.nombreTipo+'">'+x.nombreTipo+'</option>').join('');
- document.getElementById('f_tipo').innerHTML=T.map(x=>'<option value="'+x.nombreTipo+'">'+x.nombreTipo+'</option>').join('')||'<option value="general">general</option>';
- render();renderM();
-}
-function render(){
- let q=(document.getElementById('q').value||'').toLowerCase();let ft=document.getElementById('fT').value;
- let f=P.filter(p=>{let h=[p.nombreProveedor,p.nombre,p.contacto,p.telefono,p.correo,p.ciudad,p.tipoProveedor,p.ubicacion,p.tiempoCredito,p.incoterm,(p.marcas||[]).join(' '),(p.contactos||[]).map(c=>c.nombre+' '+c.puesto).join(' ')].join(' ').toLowerCase();return (!q||h.includes(q))&&(ft==='todos'||p.tipoProveedor===ft)});
- document.getElementById('cnt').textContent=f.length+' proveedores';
- document.getElementById('grid').innerHTML=f.map(p=>{
-  let col=(T.find(t=>t.nombreTipo===p.tipoProveedor)||{}).color||'#000';
-  let mh=(p.marcas||[]).slice(0,4).map(x=>'<span class="badge">'+x+'</span>').join('')+((p.marcas||[]).length>4?' <span class="badge">+'+(p.marcas.length-4)+' más</span>':'');
-  return '<div class="card"><span class="badge" style="background:'+col+';color:#fff">'+(p.tipoProveedor||'general')+'</span><h3>'+(p.nombreProveedor||p.nombre||'')+'</h3><div style="font-size:13px;color:#666">'+(p.contacto||'')+' • '+(p.telefono||'')+'</div><div style="margin-top:6px">'+((p.contactos&&p.contactos.length>1)?'<span class="badge">👥 '+p.contactos.length+' contactos</span> ':'')+((p.catalogoPDF&&p.catalogoPDF.fileName)||p.catalogoURL?'<span class="badge">📄 Catálogo</span>':'')+'</div><div style="margin-top:8px">'+mh+'</div><div style="margin-top:10px"><button onclick="openView(\''+p._id+'\')">Ver</button> <button onclick="openEdit(\''+p._id+'\')">Editar</button> <button onclick="delP(\''+p._id+'\')">Eliminar</button></div></div>';
- }).join('')||'Sin proveedores';
-}
-function renderM(){
- let q=(document.getElementById('qM').value||'').toLowerCase();
- let list=q?M.filter(x=>x.nombreMarca.toLowerCase().includes(q)||selM.has(x.nombreMarca)):M;
- list=[...list].sort((a,b)=>(selM.has(b.nombreMarca)-selM.has(a.nombreMarca))||a.nombreMarca.localeCompare(b.nombreMarca));
- document.getElementById('mList').innerHTML=list.map(m=>'<span class="marca '+(selM.has(m.nombreMarca)?'sel':'')+'" onclick="toggleM(\''+m.nombreMarca.replace(/'/g,"\\'")+'\',this)">'+m.nombreMarca+'</span>').join('')||'Sin marcas';
- document.getElementById('mCnt').textContent=selM.size+' seleccionadas';
-}
-function toggleM(n,el){if(selM.has(n)){selM.delete(n);el.classList.remove('sel')}else{selM.add(n);el.classList.add('sel')}document.getElementById('mCnt').textContent=selM.size+' seleccionadas'}
-function renderC(){
- document.getElementById('cCnt').textContent=contacts.length;
- document.getElementById('cList').innerHTML=contacts.map((c,i)=>'<div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr auto;gap:6px;margin-top:6px"><input value="'+(c.nombre||'')+'" placeholder="Nombre" oninput="contacts['+i+'].nombre=this.value"><input value="'+(c.puesto||'')+'" placeholder="Puesto" oninput="contacts['+i+'].puesto=this.value"><input value="'+(c.telefono||'')+'" placeholder="Tel" oninput="contacts['+i+'].telefono=this.value"><input value="'+(c.correo||'')+'" placeholder="Correo" oninput="contacts['+i+'].correo=this.value"><button onclick="contacts.splice('+i+',1);renderC()">✕</button></div>').join('')||'Sin contactos extra';
-}
-function addC(){contacts.push({nombre:'',puesto:'',telefono:'',correo:''});renderC()}
-function loadPDF(inp){let f=inp.files[0];if(!f)return;if(f
+<div style="border:1px solid #ddd;border-radius:10px;padding:10px;margin-top:10px"><b>Contactos <span id="cCnt">0</span></b> <button
