@@ -1,110 +1,97 @@
-<!DOCTYPE html><html lang="es">
+<!DOCTYPE html>
+<html lang="es">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Base de Datos Proveedores</title>
-<style>:root{--ink:#1a1a1a;--orange:#ff4d12;--bg:#f4f1ea;--border:#e2ddd3;--muted:#7a756e}*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,Arial;background:var(--bg);color:var(--ink)}#lock{position:fixed;inset:0;background:#000;color:#fff;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px}#lock input{background:#111;border:1px solid #333;color:#fff;padding:14px;border-radius:10px;width:280px;text-align:center;font-size:16px}#lock button{background:var(--orange);border:0;color:#fff;padding:12px 22px;border-radius:10px;font-weight:700;cursor:pointer}header{background:#fff;border-bottom:1px solid var(--border);padding:16px 20px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;position:sticky;top:0;z-index:10}.btn{border:1px solid var(--border);background:#fff;padding:10px 14px;border-radius:999px;cursor:pointer;font-weight:600}.btn-dark{background:var(--ink);color:#fff}.btn-orange{background:var(--orange);color:#fff;border-color:var(--orange)}.input{width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:#fff}.grid{max-width:1200px;margin:18px auto;padding:0 16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}.card{background:#fff;border:1px solid var(--border);border-radius:16px;padding:16px}.badge{display:inline-block;padding:3px 8px;border-radius:999px;font-size:11px;font-weight:700;background:#f2f0eb}.marca-item{display:inline-block;padding:6px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;cursor:pointer;margin:2px}.marca-item.selected{background:var(--ink);color:#fff}.modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:flex-start;justify-content:center;padding:20px;overflow:auto;z-index:50}.modal.open{display:flex}.modal-box{background:#fff;width:100%;max-width:720px;border-radius:18px;padding:20px;margin:auto}.view-label{font-size:10px;letter-spacing:.5px;text-transform:uppercase;color:var(--muted);font-weight:700}.toolbar{max-width:1200px;margin:14px auto 0;padding:0 16px;display:flex;gap:10px;flex-wrap:wrap}.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:999px;display:none;z-index:100}</style></head><body>
-<div id="lock"><div style="font-size:44px">🔒</div><h2>Base de Datos Proveedores</h2><input id="lockPass" type="password" placeholder="Contraseña" onkeydown="if(event.key==='Enter')unlock()"><button onclick="unlock()">Entrar</button><div id="lockMsg" style="color:#ff6b6b"></div></div>
-<header><h1>Base de Datos <span style="color:var(--orange)">Proveedores</span></h1><div style="display:flex;gap:8px"><button class="btn btn-dark" onclick="openAdd()">+ Agregar proveedor</button><button class="btn" onclick="openMarcas()">Gestionar marcas</button><button class="btn" onclick="openTipos()">Gestionar tipos</button></div></header>
-<div class="toolbar"><input id="searchMain" class="input" placeholder="Buscar proveedor, marca, ciudad, FOB, crédito..." oninput="render()" style="flex:1;min-width:220px"><select id="filterTipo" class="input" onchange="render()" style="max-width:220px"><option value="todos">Todos los tipos</option></select><span id="countLabel"></span></div>
+<title>Proveedores</title>
+<style>
+body{margin:0;font-family:Arial;background:#f4f1ea}
+#lock{position:fixed;inset:0;background:#000;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;z-index:99}
+#lock input{padding:12px;width:260px;text-align:center}
+#lock button{background:#ff4d12;color:#fff;border:0;padding:12px 20px;cursor:pointer;font-weight:bold}
+header{background:#fff;padding:14px 18px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+button{cursor:pointer;padding:8px 12px;border-radius:20px;border:1px solid #ddd;background:#fff}
+.btnN{background:#000;color:#fff}.btnO{background:#ff4d12;color:#fff;border-color:#ff4d12}
+input,select,textarea{width:100%;padding:9px;border:1px solid #ddd;border-radius:8px;box-sizing:border-box}
+.grid{max-width:1100px;margin:16px auto;padding:0 14px;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.card{background:#fff;border:1px solid #ddd;border-radius:14px;padding:14px}
+.badge{display:inline-block;background:#eee;padding:3px 8px;border-radius:20px;font-size:11px;margin:2px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;padding:18px;overflow:auto;z-index:50}
+.modal.open{display:block}.box{background:#fff;max-width:680px;margin:auto;border-radius:14px;padding:18px}
+.marca{display:inline-block;border:1px solid #ddd;padding:5px 9px;border-radius:20px;font-size:12px;cursor:pointer;margin:2px}
+.marca.sel{background:#000;color:#fff}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+</style>
+</head>
+<body>
+<div id="lock"><div style="font-size:40px">🔒</div><h2>Proveedores</h2><input id="lockPass" type="password" placeholder="Contraseña"><button onclick="unlock()">Entrar</button><div id="lockMsg" style="color:#ff7777"></div></div>
+
+<header><h2 style="margin:0">Proveedores</h2><div><button class="btnN" onclick="openAdd()">+ Agregar</button> <button onclick="openMarcas()">Marcas</button> <button onclick="openTipos()">Tipos</button></div></header>
+<div style="max-width:1100px;margin:14px auto 0;padding:0 14px;display:flex;gap:8px"><input id="q" placeholder="Buscar proveedor, marca, ciudad..." oninput="render()"><select id="fT" onchange="render()" style="max-width:180px"><option value="todos">Todos</option></select><span id="cnt"></span></div>
 <div id="grid" class="grid"></div>
 
-<div id="modalForm" class="modal"><div class="modal-box"><div style="display:flex;justify-content:space-between"><h3>Proveedor</h3><button onclick="closeModal('modalForm')">✕</button></div>
-<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px">
-<div style="grid-column:1/-1"><label>nombre proveedor *</label><input id="f_nombreProveedor" class="input"></div>
-<div><label>tipo proveedor</label><select id="f_tipoProveedor" class="input"></select></div>
-<div><label>ciudad</label><input id="f_ciudad" class="input"></div>
-<div><label>contacto principal</label><input id="f_contacto" class="input"></div>
-<div><label>teléfono principal</label><input id="f_telefono" class="input"></div>
-<div><label>correo principal</label><input id="f_correo" class="input"></div>
-<div style="grid-column:1/-1"><label>ubicación / dirección</label><input id="f_ubicacion" class="input"></div>
-<div style="grid-column:1/-1"><div style="border:1px solid var(--border);border-radius:12px;padding:12px"><div style="display:flex;justify-content:space-between"><b>👥 CONTACTOS DE LA EMPRESA <span id="contactosCount">0</span></b><button type="button" class="btn btn-dark" onclick="addContactoRow()">+ Agregar persona</button></div><div style="font-size:11px;color:var(--muted)">Puedes agregar todas las personas de la misma empresa. Ej: Compras, Ventas, Almacén.</div><div id="contactosList" style="display:flex;flex-direction:column;gap:8px;margin-top:10px"></div><div id="contactosEmpty" style="text-align:center;padding:12px;color:var(--muted);border:1px dashed var(--border);border-radius:8px;margin-top:10px">Sin contactos extra. Haz clic en + Agregar persona.</div></div></div>
-<div style="grid-column:1/-1"><div style="background:#f2f0eb;border-radius:12px;padding:12px"><b>💳 CRÉDITO Y ENVÍO</b><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px"><div><label>tiempo de crédito</label><select id="f_tiempoCredito" class="input"><option value="">Sin crédito</option><option>Contado</option><option>7 días</option><option>15 días</option><option>30 días</option><option>45 días</option><option>60 días</option><option>90 días</option></select></div><div><label>monto de crédito</label><input id="f_montoCredito" class="input" placeholder="$ 0.00"></div><div><label>monto de envío</label><input id="f_montoEnvio" class="input" placeholder="$ 0.00"></div><div><label>Incoterm</label><select id="f_incoterm" class="input"><option value="">Seleccionar</option><option>EXW</option><option>FCA</option><option>FOB</option><option>CIF</option><option>CFR</option><option>DAP</option><option>DDP</option><option>CPT</option><option>CIP</option></select></div></div></div></div>
-<div style="grid-column:1/-1"><div style="background:#fff7ed;border:1px solid #fed7aa;border-radius:12px;padding:12px"><b>📄 CATÁLOGO PDF</b><input type="file" id="f_catalogoFile" accept=".pdf" onchange="handleCatalogoFile(this)" class="input" style="margin-top:8px"><div id="catalogoStatus" style="font-size:11px;color:var(--muted)"></div><div style="margin-top:8px"><label>O pega link del catálogo</label><input id="f_catalogoURL" class="input" placeholder="https://..."></div><div style="margin-top:8px;display:flex;gap:6px"><button type="button" class="btn" onclick="viewCatalogoFromForm()">👁 Ver</button><button type="button" class="btn" onclick="removeCatalogoFromForm()">🗑 Quitar</button></div></div></div>
-<div style="grid-column:1/-1"><div style="border:1px solid var(--border);border-radius:12px;padding:12px"><b>MARCAS <span id="marcasCountSel">0 seleccionadas</span></b><input id="searchMarcas" class="input" placeholder="Buscar marca..." oninput="filterMarcasCheck()" style="margin-top:8px"><div id="checkMarcas" style="max-height:180px;overflow:auto;margin-top:8px"></div></div></div>
-</div><div style="display:flex;gap:8px;margin-top:16px;justify-content:flex-end"><button class="btn" onclick="closeModal('modalForm')">Cancelar</button><button class="btn btn-orange" onclick="saveProveedor()">Guardar proveedor</button></div></div></div>
-<div id="modalView" class="modal"><div class="modal-box"><div style="display:flex;justify-content:space-between"><h3 id="v_nombre"></h3><button onclick="closeModal('modalView')">✕</button></div>
-<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px">
-<div><div class="view-label">Tipo</div><div id="v_tipo"></div></div><div><div class="view-label">Ciudad</div><div id="v_ciudad"></div></div>
-<div><div class="view-label">Contacto Principal</div><div id="v_contacto"></div></div><div><div class="view-label">Tel / Correo</div><div id="v_telCorreo"></div></div>
-<div style="grid-column:1/-1"><div class="view-label">Ubicación</div><div id="v_ubicacion"></div></div>
-<div style="grid-column:1/-1"><div class="view-label">👥 Contactos</div><div id="v_contactosList"></div></div>
-<div style="grid-column:1/-1"><div style="background:#f2f0eb;border-radius:12px;padding:12px"><b style="font-size:10px">CRÉDITO Y ENVÍO</b><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px"><div><div class="view-label">Tiempo</div><div id="v_tiempoCredito"></div></div><div><div class="view-label">Monto Crédito</div><div id="v_montoCredito"></div></div><div><div class="view-label">Monto Envío</div><div id="v_montoEnvio"></div></div><div><div class="view-label">Incoterm</div><div id="v_incoterm"></div></div></div></div></div>
-<div style="grid-column:1/-1"><div class="view-label">📄 Catálogo</div><div id="v_catalogo"></div><div id="v_catalogoViewer" style="display:none;margin-top:10px"><iframe id="v_catalogoIframe" style="width:100%;height:500px;border:1px solid #ddd;border-radius:12px"></iframe></div></div>
-<div style="grid-column:1/-1"><div class="view-label">Marcas</div><div id="v_marcas"></div></div>
-</div><div style="display:flex;gap:8px;margin-top:16px;justify-content:flex-end"><button class="btn" onclick="closeModal('modalView')">Cerrar</button><button class="btn btn-dark" id="btnEditarDesdeVer">Editar</button></div></div></div>
-<div id="modalMarcas" class="modal"><div class="modal-box"><h3>Gestionar marcas</h3><div style="display:flex;gap:8px"><input id="newMarca" class="input" placeholder="Nueva marca"><button class="btn btn-orange" onclick="addMarca()">Agregar</button></div><div id="listaMarcas" style="margin-top:12px"></div><button class="btn" onclick="closeModal('modalMarcas')">Cerrar</button></div></div>
-<div id="modalTipos" class="modal"><div class="modal-box"><h3>Gestionar tipos</h3><div style="display:flex;gap:8px"><input id="newTipo" class="input" placeholder="Nuevo tipo"><input id="newTipoColor" type="color" value="#1a1a1a"><button class="btn btn-orange" onclick="addTipo()">Agregar</button></div><div id="listaTipos" style="margin-top:12px"></div><button class="btn" onclick="closeModal('modalTipos')">Cerrar</button></div></div>
-<div id="toast" class="toast"></div>
+<div id="mForm" class="modal"><div class="box">
+<h3>Proveedor</h3>
+<label>Nombre *</label><input id="f_nombre">
+<div class="row" style="margin-top:8px"><div><label>Tipo</label><select id="f_tipo"></select></div><div><label>Ciudad</label><input id="f_ciudad"></div></div>
+<div class="row" style="margin-top:8px"><div><label>Contacto principal</label><input id="f_contacto"></div><div><label>Teléfono</label><input id="f_tel"></div></div>
+<label style="margin-top:8px;display:block">Correo</label><input id="f_correo">
+<label style="margin-top:8px;display:block">Ubicación</label><input id="f_ubi">
+<div style="border:1px solid #ddd;border-radius:10px;padding:10px;margin-top:10px"><b>👥 Contactos <span id="cCnt">0</span></b> <button type="button" class="btnN" onclick="addC()">+ Persona</button><div id="cList" style="margin-top:8px"></div></div>
+<div style="background:#f5f2ec;border-radius:10px;padding:10px;margin-top:10px"><b>💳 Crédito y envío</b><div class="row" style="margin-top:8px"><div><label>Tiempo crédito</label><select id="f_tc"><option value="">Sin crédito</option><option>Contado</option><option>7 días</option><option>15 días</option><option>30 días</option><option>60 días</option><option>90 días</option></select></div><div><label>Monto crédito</label><input id="f_mc"></div></div><div class="row" style="margin-top:8px"><div><label>Monto envío</label><input id="f_me"></div><div><label>Incoterm</label><select id="f_inc"><option value="">-</option><option>EXW</option><option>FCA</option><option>FOB</option><option>CIF</option><option>DAP</option><option>DDP</option></select></div></div></div>
+<div style="background:#fff7ed;border-radius:10px;padding:10px;margin-top:10px"><b>📄 Catálogo PDF</b><input type="file" id="f_file" accept=".pdf" onchange="loadPDF(this)"><div id="f_pdfMsg" style="font-size:11px"></div><label style="margin-top:8px;display:block">O link</label><input id="f_url"></div>
+<div style="border:1px solid #ddd;border-radius:10px;padding:10px;margin-top:10px"><b>Marcas <span id="mCnt">0</span></b><input id="qM" placeholder="Buscar marca..." oninput="renderM()" style="margin-top:6px"><div id="mList" style="max-height:150px;overflow:auto;margin-top:6px"></div></div>
+<div style="text-align:right;margin-top:12px"><button onclick="closeM('mForm')">Cancelar</button> <button class="btnO" onclick="save()">Guardar</button></div>
+</div></div>
 
+<div id="mVer" class="modal"><div class="box"><h3 id="v_n"></h3><div id="v_info"></div><div id="v_contactos" style="margin-top:10px"></div><div id="v_cat" style="margin-top:10px"></div><div id="v_marcas" style="margin-top:10px"></div><div style="text-align:right;margin-top:12px"><button onclick="closeM('mVer')">Cerrar</button> <button class="btnN" id="btnEdit">Editar</button></div></div></div>
+<div id="mMar" class="modal"><div class="box"><h3>Marcas</h3><div style="display:flex;gap:6px"><input id="nMarca" placeholder="Nueva marca"><button class="btnO" onclick="addMarca()">Agregar</button></div><div id="lMarcas" style="margin-top:10px"></div><button onclick="closeM('mMar')">Cerrar</button></div></div>
+<div id="mTip" class="modal"><div class="box"><h3>Tipos</h3><div style="display:flex;gap:6px"><input id="nTipo" placeholder="Nuevo tipo"><input id="nColor" type="color" style="max-width:60px"><button class="btnO" onclick="addTipo()">Agregar</button></div><div id="lTipos" style="margin-top:10px"></div><button onclick="closeM('mTip')">Cerrar</button></div></div>
+<div id="toast" style="position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#000;color:#fff;padding:9px 14px;border-radius:20px;display:none"></div>
 
 <script>
-let proveedores=[],marcas=[],tipos=[],editingId=null,selectedMarcasPersist=new Set(),contactosTemp=[],catalogoTempFile=null,catalogoTempToDelete=false;
-function toast(m){const t=document.getElementById('toast');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',2500)}
-function closeModal(id){document.getElementById(id).classList.remove('open')}
-
-
-// PARCHE PARA index.html - Reemplaza TU funcion unlock() vieja por esta. Busca "async function unlock()" y borrala completa, pega esto en su lugar:
+let P=[],M=[],T=[],editId=null,selM=new Set(),contacts=[],pdfFile=null,pdfDel=false;
+function toast(m){let t=document.getElementById('toast');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',2200)}
+function closeM(id){document.getElementById(id).classList.remove('open')}
 async function unlock(){
-  const btn = document.querySelector('#lock button');
-  const msg = document.getElementById('lockMsg');
-  const pass = document.getElementById('lockPass').value;
-  if(!pass){ msg.textContent='Escribe la contraseña'; return; }
-  msg.textContent='Verificando...';
-  if(btn){ btn.disabled=true; btn.textContent='Entrando...'; }
-  try{
-    const r = await fetch('/api/auth',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:pass})});
-    let j={}; try{ j=await r.json(); }catch(e){}
-    console.log('auth status', r.status, j);
-    if(r.ok && j.ok){
-      document.getElementById('lock').style.display='none';
-      loadAll();
-    } else {
-      msg.textContent = 'Error '+r.status+': '+(j.error||'Contraseña incorrecta. Revisa que sea exactamente Dagal2026DBProveeñ');
-    }
-  }catch(e){
-    msg.textContent='No se pudo conectar con /api/auth: '+e.message+' - Revisa en Vercel > Deployments que el deploy sea Ready y en Functions que auth.js no tenga error';
-    console.error(e);
-  }
-  if(btn){ btn.disabled=false; btn.textContent='Entrar'; }
+ let msg=document.getElementById('lockMsg');let pass=document.getElementById('lockPass').value;
+ if(!pass){msg.textContent='Escribe la contraseña';return}
+ msg.textContent='Verificando...';
+ try{
+  let r=await fetch('/api/auth',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:pass})});
+  let j={};try{j=await r.json()}catch(e){}
+  if(r.ok&&j.ok){document.getElementById('lock').style.display='none';loadAll()}
+  else msg.textContent='Error '+r.status+': '+(j.error||'Incorrecta');
+ }catch(e){msg.textContent='No conecta con /api/auth: '+e.message}
 }
-
-
 async function loadAll(){
-const [p,m,t]=await Promise.all([fetch('/api/proveedores').then(r=>r.json()),fetch('/api/marcas').then(r=>r.json()),fetch('/api/tipos').then(r=>r.json())]);
-
-proveedores=Array.isArray(p)?p:[];marcas=Array.isArray(m)?m:[];tipos=Array.isArray(t)?t:[];document.getElementById('filterTipo').innerHTML='<option value="todos">Todos los tipos</option>'+tipos.map(x=>`<option value="${x.nombreTipo}">${x.nombreTipo}</option>`).join('');document.getElementById('f_tipoProveedor').innerHTML=tipos.map(x=>`<option value="${x.nombreTipo}">${x.nombreTipo}</option>`).join('')||'<option value="general">general</option>';render();renderMarcasCheck('')}
-function render(){const q=(document.getElementById('searchMain').value||'').toLowerCase();const fT=document.getElementById('filterTipo').value;const filtered=proveedores.filter(p=>{const hay=[p.nombreProveedor,p.nombre,p.contacto,p.telefono,p.correo,p.ciudad,p.tipoProveedor,p.ubicacion,p.tiempoCredito,p.montoCredito,p.montoEnvio,p.incoterm,(p.marcas||[]).join(' '),(p.contactos||[]).map(c=>c.nombre+' '+c.puesto+' '+c.telefono+' '+c.correo).join(' ')].join(' ').toLowerCase();return (!q||hay.includes(q))&&(fT==='todos'||p.tipoProveedor===fT)});document.getElementById('countLabel').textContent=filtered.length+' proveedores';document.getElementById('grid').innerHTML=filtered.map(p=>{const tipoColor=(tipos.find(t=>t.nombreTipo===p.tipoProveedor)||{}).color||'#1a1a1a';const marcasHtml=(p.marcas||[]).slice(0,4).map(m=>`<span class="badge">${m}</span>`).join(' ')+((p.marcas||[]).length>4?` <span class="badge">+${p.marcas.length-4} más</span>`:'');const cb=p.contactos&&p.contactos.length>1?`<span class="badge" style="background:#e0e7ff">👥 ${p.contactos.length} contactos</span>`:'';const catB=(p.catalogoPDF&&p.catalogoPDF.fileName)||p.catalogoURL?`<span class="badge" style="background:#fee2e2">📄 Catálogo</span>`:'';return `<div class="card"><span class="badge" style="background:${tipoColor};color:#fff">${p.tipoProveedor||'general'}</span><h3>${p.nombreProveedor||p.nombre}</h3><div style="font-size:13px;color:var(--muted)">${p.contacto||(p.contactos&&p.contactos[0]?p.contactos[0].nombre:'')} • ${p.telefono||''}</div><div style="display:flex;gap:4px;margin-top:8px">${cb} ${catB}</div><div style="font-size:12px;margin-top:6px">${p.tiempoCredito?`💳 ${p.tiempoCredito} • `:''}${p.incoterm?`Incoterm ${p.incoterm}`:''}</div><div style="margin-top:10px">${marcasHtml||'Sin marcas'}</div><div style="display:flex;gap:6px;margin-top:12px"><button class="btn" onclick="openView('${p._id}')">Ver</button><button class="btn" onclick="openEdit('${p._id}')">Editar</button><button class="btn" style="background:#fee2e2" onclick="delProveedor('${p._id}')">Eliminar</button></div></div>`}).join('')||'Sin proveedores'}
-function renderMarcasCheck(filter=''){const c=document.getElementById('checkMarcas');if(!c)return;document.querySelectorAll('.chkMarca:checked').forEach(x=>selectedMarcasPersist.add(x.value));const q=filter.toLowerCase().trim();let list=q?marcas.filter(m=>m.nombreMarca.toLowerCase().includes(q)||selectedMarcasPersist.has(m.nombreMarca)):marcas;list=[...list].sort((a,b)=>{const as=selectedMarcasPersist.has(a.nombreMarca),bs=selectedMarcasPersist.has(b.nombreMarca);if(as&&!bs)return -1;if(!as&&bs)return 1;return a.nombreMarca.localeCompare(b.nombreMarca)});c.innerHTML=list.map(m=>{const sel=selectedMarcasPersist.has(m.nombreMarca);return `<label class="marca-item ${sel?'selected':''}"><input type="checkbox" value="${m.nombreMarca}" class="chkMarca" ${sel?'checked':''} style="display:none"> ${m.nombreMarca}</label>`}).join('')||'Sin marcas';c.querySelectorAll('.marca-item').forEach(l=>l.addEventListener('click',e=>{e.preventDefault();const chk=l.querySelector('input');chk.checked=!chk.checked;if(chk.checked)selectedMarcasPersist.add(chk.value);else selectedMarcasPersist.delete(chk.value);l.classList.toggle('selected',chk.checked);updateMarcasSel()}));updateMarcasSel()}
-function filterMarcasCheck(){renderMarcasCheck(document.getElementById('searchMarcas').value)}
-function updateMarcasSel(){document.getElementById('marcasCountSel').textContent=selectedMarcasPersist.size+' seleccionadas'}
-function renderContactos(){const list=document.getElementById('contactosList');const empty=document.getElementById('contactosEmpty');document.getElementById('contactosCount').textContent=contactosTemp.length;empty.style.display=contactosTemp.length?'none':'block';list.innerHTML=contactosTemp.map((cc,i)=>`<div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr auto;gap:6px;background:#f9f7f2;padding:8px;border-radius:8px"><input class="input" value="${(cc.nombre||'').replace(/"/g,'&quot;')}" placeholder="Nombre *" oninput="contactosTemp[${i}].nombre=this.value" style="padding:6px"><input class="input" value="${(cc.puesto||'').replace(/"/g,'&quot;')}" placeholder="Puesto" oninput="contactosTemp[${i}].puesto=this.value" style="padding:6px"><input class="input" value="${(cc.telefono||'').replace(/"/g,'&quot;')}" placeholder="Tel" oninput="contactosTemp[${i}].telefono=this.value" style="padding:6px"><input class="input" value="${(cc.correo||'').replace(/"/g,'&quot;')}" placeholder="Correo" oninput="contactosTemp[${i}].correo=this.value" style="padding:6px"><button type="button" onclick="contactosTemp.splice(${i},1);renderContactos()" style="background:#fee2e2;border:0;border-radius:6px">✕</button></div>`).join('')}
-function addContactoRow(d={}){contactosTemp.push({nombre:d.nombre||'',puesto:d.puesto||'',telefono:d.telefono||'',correo:d.correo||''});renderContactos()}
-function syncContactosFromForm(){const princ=document.getElementById('f_contacto').value.trim();const tel=document.getElementById('f_telefono').value.trim();const cor=document.getElementById('f_correo').value.trim();if(princ&&!contactosTemp.some(c=>c.nombre.toLowerCase()===princ.toLowerCase()))contactosTemp.unshift({nombre:princ,puesto:'',telefono:tel,correo:cor})}
-function handleCatalogoFile(input){const f=input.files[0];if(!f)return;if(f.size>5*1024*1024){toast('PDF máximo 5MB');input.value='';return}document.getElementById('catalogoStatus').textContent='Cargando '+f.name+'...';const r=new FileReader();r.onload=()=>{catalogoTempFile={fileName:f.name,data:r.result,[STRIPPED] catalogoTempToDelete=false;document.getElementById('catalogoStatus').innerHTML='✅ <b>'+f.name+'</b> listo';toast('Catálogo listo')};r.readAsDataURL(f)}
-function viewCatalogoFromForm(){if(catalogoTempFile){const w=window.open();w.document.write('<iframe src="'+catalogoTempFile.data+'" style="width:100%;height:100vh;border:0"></iframe>');return}const u=document.getElementById('f_catalogoURL').value.trim();if(u)window.open(u,'_blank');else toast('Sube un PDF o pega un link')}
-function removeCatalogoFromForm(){catalogoTempFile=null;catalogoTempToDelete=true;document.getElementById('f_catalogoFile').value='';document.getElementById('f_catalogoURL').value='';document.getElementById('catalogoStatus').textContent='Catálogo eliminado'}
-</script>
-
-
-<script>
-function openAdd(){editingId=null;['f_nombreProveedor','f_contacto','f_telefono','f_correo','f_ciudad','f_ubicacion','f_montoCredito','f_montoEnvio','f_catalogoURL'].forEach(id=>document.getElementById(id).value='');document.getElementById('f_tiempoCredito').value='';document.getElementById('f_incoterm').value='';document.getElementById('searchMarcas').value='';selectedMarcasPersist.clear();contactosTemp=[];catalogoTempFile=null;catalogoTempToDelete=false;document.getElementById('f_catalogoFile').value='';document.getElementById('catalogoStatus').textContent='';renderContactos();renderMarcasCheck('');document.getElementById('modalForm').classList.add('open')}
-function openEdit(id){const p=proveedores.find(x=>x._id===id);if(!p)return;editingId=id;document.getElementById('f_nombreProveedor').value=p.nombreProveedor||p.nombre||'';document.getElementById('f_tipoProveedor').value=p.tipoProveedor||'general';document.getElementById('f_contacto').value=p.contacto||'';document.getElementById('f_telefono').value=p.telefono||'';document.getElementById('f_correo').value=p.correo||'';document.getElementById('f_ciudad').value=p.ciudad||'';document.getElementById('f_ubicacion').value=p.ubicacion||p.direccion||'';document.getElementById('f_tiempoCredito').value=p.tiempoCredito||'';document.getElementById('f_montoCredito').value=p.montoCredito||'';document.getElementById('f_montoEnvio').value=p.montoEnvio||'';document.getElementById('f_incoterm').value=p.incoterm||'';document.getElementById('searchMarcas').value='';selectedMarcasPersist.clear();(p.marcas||[]).forEach(m=>selectedMarcasPersist.add(m));contactosTemp=(p.contactos&&p.contactos.length?[...p.contactos]:(p.contacto?[{nombre:p.contacto,puesto:'',telefono:p.telefono||'',correo:p.correo||''}]:[]));catalogoTempFile=null;catalogoTempToDelete=false;document.getElementById('f_catalogoFile').value='';document.getElementById('f_catalogoURL').value=p.catalogoURL||'';document.getElementById('catalogoStatus').textContent=p.catalogoPDF&&p.catalogoPDF.fileName?'📄 Catálogo actual: '+p.catalogoPDF.fileName:'';renderContactos();renderMarcasCheck('');document.getElementById('modalForm').classList.add('open')}
-async function saveProveedor(){const nombre=document.getElementById('f_nombreProveedor').value.trim();if(!nombre){toast('nombre obligatorio');return}syncContactosFromForm();const contactosSel=contactosTemp.filter(c=>c.nombre&&c.nombre.trim());const body={nombreProveedor:nombre,tipoProveedor:document.getElementById('f_tipoProveedor').value,contacto:document.getElementById('f_contacto').value,telefono:document.getElementById('f_telefono').value,correo:document.getElementById('f_correo').value,ciudad:document.getElementById('f_ciudad').value,ubicacion:document.getElementById('f_ubicacion').value,direccion:document.getElementById('f_ubicacion').value,tiempoCredito:document.getElementById('f_tiempoCredito').value,montoCredito:document.getElementById('f_montoCredito').value,montoEnvio:document.getElementById('f_montoEnvio').value,incoterm:document.getElementById('f_incoterm').value,contactos:contactosSel,catalogoURL:document.getElementById('f_catalogoURL').value,marcas:Array.from(selectedMarcasPersist)};if(catalogoTempFile)body.catalogoPDF=catalogoTempFile;if(catalogoTempToDelete&&!catalogoTempFile)body.catalogoPDF=null;const url=editingId?'/api/proveedores/'+editingId:'/api/proveedores';const method=editingId?'PUT':'POST';const r=await fetch(url,{method,headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok){const e=await r.json();toast('Error: '+(e.error||'no se pudo guardar'));return}closeModal('modalForm');toast('Proveedor guardado');loadAll()}
-async function delProveedor(id){if(!confirm('¿Eliminar este proveedor?'))return;await fetch('/api/proveedores/'+id,{method:'DELETE'});toast('Eliminado');loadAll()}
-function openView(id){const p=proveedores.find(x=>x._id===id);if(!p)return;document.getElementById('v_nombre').textContent=p.nombreProveedor||p.nombre||'';document.getElementById('v_tipo').textContent=p.tipoProveedor||'';document.getElementById('v_ciudad').textContent=p.ciudad||'—';document.getElementById('v_contacto').textContent=p.contacto||'—';document.getElementById('v_telCorreo').textContent=(p.telefono||'')+' '+(p.correo||'');document.getElementById('v_ubicacion').innerHTML=p.ubicacion||p.direccion?`<a href="https://maps.google.com/?q=${encodeURIComponent(p.ubicacion||p.direccion)}" target="_blank">${p.ubicacion||p.direccion}</a>`:'—';const cs=p.contactos&&p.contactos.length?p.contactos:(p.contacto?[{nombre:p.contacto,puesto:'',telefono:p.telefono,correo:p.correo}]:[]);document.getElementById('v_contactosList').innerHTML=cs.length?cs.map(c=>`<div style="background:#f9f7f2;padding:10px;border-radius:10px;margin-top:6px"><b>${c.nombre||''}</b> ${c.puesto?`<span style="background:var(--ink);color:#fff;font-size:10px;padding:2px 6px;border-radius:999px">${c.puesto}</span>`:''}<div style="font-size:12px;color:var(--muted)">${c.telefono?'📞 '+c.telefono+' ':''}${c.correo?'✉️ '+c.correo:''}</div></div>`).join(''):'Sin contactos';document.getElementById('v_tiempoCredito').textContent=p.tiempoCredito||'—';document.getElementById('v_montoCredito').textContent=p.montoCredito||'—';document.getElementById('v_montoEnvio').textContent=p.montoEnvio||'—';document.getElementById('v_incoterm').textContent=p.incoterm||'—';const vCat=document.getElementById('v_catalogo');if(p.catalogoPDF&&p.catalogoPDF.fileName)vCat.innerHTML=`📄 ${p.catalogoPDF.fileName} <button onclick="viewCatalogoInModal('${p._id}')" style="background:var(--orange);color:#fff;border:0;padding:8px 12px;border-radius:8px">👁 Ver catálogo</button> <a href="#" onclick="downloadCatalogo('${p._id}');return false">⬇ Descargar</a>`;else if(p.catalogoURL)vCat.innerHTML=`<a href="${p.catalogoURL}" target="_blank">🔗 Abrir link</a>`;else vCat.innerHTML='Sin catálogo';document.getElementById('v_catalogoViewer').style.display='none';document.getElementById('v_marcas').innerHTML=(p.marcas||[]).map(m=>`<span class="badge">${m}</span>`).join(' ')||'—';document.getElementById('btnEditarDesdeVer').onclick=()=>{closeModal('modalView');openEdit(id)};document.getElementById('modalView').classList.add('open')}
-async function viewCatalogoInModal(id){const v=document.getElementById('v_catalogoViewer');const f=document.getElementById('v_catalogoIframe');v.style.display='block';const r=await fetch('/api/proveedores/'+id+'?catalogo=1');const p=await r.json();if(p.catalogoPDF&&p.catalogoPDF.data)f.src=p.catalogoPDF.data;else if(p.catalogoURL)window.open(p.catalogoURL,'_blank');else toast('Sin catálogo')}
-async function downloadCatalogo(id){const r=await fetch('/api/proveedores/'+id+'?catalogo=1');const p=await r.json();if(p.catalogoPDF&&p.catalogoPDF.data){const a=document.createElement('a');a.href=p.catalogoPDF.data;a.download=p.catalogoPDF.fileName||'catalogo.pdf';a.click()}else toast('Sin archivo')}
-function openMarcas(){document.getElementById('modalMarcas').classList.add('open');renderMarcasList()}
-function renderMarcasList(){document.getElementById('listaMarcas').innerHTML=marcas.map(m=>`<div style="display:flex;justify-content:space-between;background:#f9f7f2;padding:10px;border-radius:10px;margin-top:6px"><span>${m.nombreMarca}</span><button onclick="delMarca('${m._id}')">Eliminar</button></div>`).join('')||'Sin marcas'}
-async function addMarca(){const n=document.getElementById('newMarca').value.trim();if(!n)return;await fetch('/api/marcas',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({nombreMarca:n})});document.getElementById('newMarca').value='';loadAll();renderMarcasList()}
-async function delMarca(id){if(!confirm('¿Eliminar marca?'))return;await fetch('/api/marcas/'+id,{method:'DELETE'});loadAll();renderMarcasList()}
-function openTipos(){document.getElementById('modalTipos').classList.add('open');renderTiposList()}
-function renderTiposList(){document.getElementById('listaTipos').innerHTML=tipos.map(t=>`<div style="display:flex;justify-content:space-between;background:#f9f7f2;padding:10px;border-radius:10px;margin-top:6px"><span>${t.nombreTipo}</span><button onclick="delTipo('${t._id}')">Eliminar</button></div>`).join('')||'Sin tipos'}
-async function addTipo(){const n=document.getElementById('newTipo').value.trim();if(!n)return;const color=document.getElementById('newTipoColor').value;await fetch('/api/tipos',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({nombreTipo:n,color})});document.getElementById('newTipo').value='';loadAll();renderTiposList()}
-async function delTipo(id){if(!confirm('¿Eliminar tipo?'))return;await fetch('/api/tipos/'+id,{method:'DELETE'});loadAll();renderTiposList()}
-</script></body></html>
-
-
-
-
+ let p=await fetch('/api/proveedores').then(r=>r.json());let m=await fetch('/api/marcas').then(r=>r.json());let t=await fetch('/api/tipos').then(r=>r.json());
+ P=Array.isArray(p)?p:[];M=Array.isArray(m)?m:[];T=Array.isArray(t)?t:[];
+ document.getElementById('fT').innerHTML='<option value="todos">Todos</option>'+T.map(x=>'<option value="'+x.nombreTipo+'">'+x.nombreTipo+'</option>').join('');
+ document.getElementById('f_tipo').innerHTML=T.map(x=>'<option value="'+x.nombreTipo+'">'+x.nombreTipo+'</option>').join('')||'<option value="general">general</option>';
+ render();renderM();
+}
+function render(){
+ let q=(document.getElementById('q').value||'').toLowerCase();let ft=document.getElementById('fT').value;
+ let f=P.filter(p=>{let h=[p.nombreProveedor,p.nombre,p.contacto,p.telefono,p.correo,p.ciudad,p.tipoProveedor,p.ubicacion,p.tiempoCredito,p.incoterm,(p.marcas||[]).join(' '),(p.contactos||[]).map(c=>c.nombre+' '+c.puesto).join(' ')].join(' ').toLowerCase();return (!q||h.includes(q))&&(ft==='todos'||p.tipoProveedor===ft)});
+ document.getElementById('cnt').textContent=f.length+' proveedores';
+ document.getElementById('grid').innerHTML=f.map(p=>{
+  let col=(T.find(t=>t.nombreTipo===p.tipoProveedor)||{}).color||'#000';
+  let mh=(p.marcas||[]).slice(0,4).map(x=>'<span class="badge">'+x+'</span>').join('')+((p.marcas||[]).length>4?' <span class="badge">+'+(p.marcas.length-4)+' más</span>':'');
+  return '<div class="card"><span class="badge" style="background:'+col+';color:#fff">'+(p.tipoProveedor||'general')+'</span><h3>'+(p.nombreProveedor||p.nombre||'')+'</h3><div style="font-size:13px;color:#666">'+(p.contacto||'')+' • '+(p.telefono||'')+'</div><div style="margin-top:6px">'+((p.contactos&&p.contactos.length>1)?'<span class="badge">👥 '+p.contactos.length+' contactos</span> ':'')+((p.catalogoPDF&&p.catalogoPDF.fileName)||p.catalogoURL?'<span class="badge">📄 Catálogo</span>':'')+'</div><div style="margin-top:8px">'+mh+'</div><div style="margin-top:10px"><button onclick="openView(\''+p._id+'\')">Ver</button> <button onclick="openEdit(\''+p._id+'\')">Editar</button> <button onclick="delP(\''+p._id+'\')">Eliminar</button></div></div>';
+ }).join('')||'Sin proveedores';
+}
+function renderM(){
+ let q=(document.getElementById('qM').value||'').toLowerCase();
+ let list=q?M.filter(x=>x.nombreMarca.toLowerCase().includes(q)||selM.has(x.nombreMarca)):M;
+ list=[...list].sort((a,b)=>(selM.has(b.nombreMarca)-selM.has(a.nombreMarca))||a.nombreMarca.localeCompare(b.nombreMarca));
+ document.getElementById('mList').innerHTML=list.map(m=>'<span class="marca '+(selM.has(m.nombreMarca)?'sel':'')+'" onclick="toggleM(\''+m.nombreMarca.replace(/'/g,"\\'")+'\',this)">'+m.nombreMarca+'</span>').join('')||'Sin marcas';
+ document.getElementById('mCnt').textContent=selM.size+' seleccionadas';
+}
+function toggleM(n,el){if(selM.has(n)){selM.delete(n);el.classList.remove('sel')}else{selM.add(n);el.classList.add('sel')}document.getElementById('mCnt').textContent=selM.size+' seleccionadas'}
+function renderC(){
+ document.getElementById('cCnt').textContent=contacts.length;
+ document.getElementById('cList').innerHTML=contacts.map((c,i)=>'<div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr auto;gap:6px;margin-top:6px"><input value="'+(c.nombre||'')+'" placeholder="Nombre" oninput="contacts['+i+'].nombre=this.value"><input value="'+(c.puesto||'')+'" placeholder="Puesto" oninput="contacts['+i+'].puesto=this.value"><input value="'+(c.telefono||'')+'" placeholder="Tel" oninput="contacts['+i+'].telefono=this.value"><input value="'+(c.correo||'')+'" placeholder="Correo" oninput="contacts['+i+'].correo=this.value"><button onclick="contacts.splice('+i+',1);renderC()">✕</button></div>').join('')||'Sin contactos extra';
+}
+function addC(){contacts.push({nombre:'',puesto:'',telefono:'',correo:''});renderC()}
+function loadPDF(inp){let f=inp.files[0];if(!f)return;if(f
