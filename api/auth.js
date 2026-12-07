@@ -1,17 +1,26 @@
-import clientPromise from './_db.js';
-export default async function handler(req, res){
-  if(req.method!=='POST') return res.status(405).json({ error:'Method not allowed' });
+async function entrar(){
+  var v = document.getElementById('pass').value;
+  document.getElementById('error').classList.add('hidden');
+  document.getElementById('debug').classList.add('hidden');
   try{
-    const body = typeof req.body==='string' ? JSON.parse(req.body) : req.body;
-    const client = await clientPromise;
-    const db = client.db('proveedoresDB');
-    const cfg = await db.collection('config').findOne({});
-    const correct = cfg?.password || cfg?.contrasena || '';
-    if(body.password && correct && body.password===correct){
-      return res.status(200).json({ ok:true });
+    var r = await fetch('/api/auth', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ password: v }) });
+    var d = await r.json().catch(()=>({}));
+    if(r.ok && d.ok){
+      document.getElementById('login').style.display='none';
+      document.getElementById('app').classList.remove('hidden');
+      document.getElementById('pass').value='';
+      load();
+    } else {
+      document.getElementById('error').classList.remove('hidden');
+      var dbg=document.getElementById('debug');
+      dbg.innerText = 'Motivo: ' + (d.reason || d.error || ('status ' + r.status));
+      dbg.classList.remove('hidden');
+      document.getElementById('pass').value='';
+      document.getElementById('pass').focus();
     }
-    return res.status(401).json({ ok:false });
   }catch(e){
-    return res.status(500).json({ error:String(e.message||e) });
+    var dbg2=document.getElementById('debug');
+    dbg2.innerText = 'No se pudo conectar con /api/auth: ' + e.message;
+    dbg2.classList.remove('hidden');
   }
 }
