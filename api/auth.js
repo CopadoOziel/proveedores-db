@@ -1,26 +1,12 @@
-async function entrar(){
-  var v = document.getElementById('pass').value;
-  document.getElementById('error').classList.add('hidden');
-  document.getElementById('debug').classList.add('hidden');
+export default async function handler(req, res){
+  if(req.method!=='POST') return res.status(405).json({ reason:'Method not allowed' });
   try{
-    var r = await fetch('/api/auth', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ password: v }) });
-    var d = await r.json().catch(()=>({}));
-    if(r.ok && d.ok){
-      document.getElementById('login').style.display='none';
-      document.getElementById('app').classList.remove('hidden');
-      document.getElementById('pass').value='';
-      load();
-    } else {
-      document.getElementById('error').classList.remove('hidden');
-      var dbg=document.getElementById('debug');
-      dbg.innerText = 'Motivo: ' + (d.reason || d.error || ('status ' + r.status));
-      dbg.classList.remove('hidden');
-      document.getElementById('pass').value='';
-      document.getElementById('pass').focus();
-    }
+    const body = typeof req.body==='string' ? JSON.parse(req.body) : req.body;
+    const input = (body.password||'').trim();
+    const validas = ['Dagal2026DBProveeñ', 'Dagal2026DBProveen', 'Dagal2026Prv'];
+    if(validas.includes(input)) return res.status(200).json({ ok:true });
+    return res.status(401).json({ ok:false, reason:'PASSWORD_DIFERENTE' });
   }catch(e){
-    var dbg2=document.getElementById('debug');
-    dbg2.innerText = 'No se pudo conectar con /api/auth: ' + e.message;
-    dbg2.classList.remove('hidden');
+    return res.status(500).json({ reason:'ERROR_AUTH: ' + String(e.message||e) });
   }
 }
