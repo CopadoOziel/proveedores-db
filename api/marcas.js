@@ -1,63 +1,13 @@
-// api/marcas.js — MEJORA 5B
-// Escapa el regex para que no se rompa con ( * + etc.
-
-import { connectDB, 【entity-Marca¦canonical_name=Marca】 } from './_db.js';
-
-function escapeRegex(s){
-  return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-}
-
-export default async function handler(req, res){
-  await connectDB();
-
-  if (req.method === 'GET'){
-    const marcas = await 【entity-Marca¦canonical_name=Marca】.find().sort({ nombreMarca: 1 });
-    return res.status(200).json(marcas);
-  }
-
-  if (req.method === 'POST'){
-    try{
-      const { nombreMarca, categoria, pais } = req.body || {};
-      if(!nombreMarca) return res.status(400).json({ error: 'nombreMarca requerido' });
-
-      const nombreLimpio = nombreMarca.trim();
-      // Búsqueda exacta sin que se rompa con caracteres especiales
-      const existe = await Marca.findOne({
-        nombreMarca: { $regex: `^${escapeRegex(nombreLimpio)}$`, $options: 'i' }
-      });
-      if(existe) return res.status(200).json(existe);
-
-      const nueva = await Marca.create({
-        nombreMarca: nombreLimpio,
-        categoria: (categoria || 'General').trim(),
-        pais: (pais || '').trim()
-      });
-      return res.status(201).json(nueva);
-    }catch(e){ return res.status(500).json({ error: e.message }); }
-  }
-
-  if (req.method === 'PUT'){
-    try{
-      const { id } = req.query;
-      if(!id) return res.status(400).json({ error: 'Falta id' });
-      const { nombreMarca, categoria, pais } = req.body || {};
-      const update = {};
-      if(nombreMarca !== undefined) update.nombreMarca = nombreMarca.trim();
-      if(categoria !== undefined) update.categoria = categoria.trim();
-      if(pais !== undefined) update.pais = pais.trim();
-      const updated = await Marca.findByIdAndUpdate(id, update, { new: true });
-      return res.status(200).json(updated);
-    }catch(e){ return res.status(500).json({ error: e.message }); }
-  }
-
-  if (req.method === 'DELETE'){
-    try{
-      const { id } = req.query;
-      if(!id) return res.status(400).json({ error: 'Falta id' });
-      await Marca.findByIdAndDelete(id);
-      return res.status(200).json({ ok: true });
-    }catch(e){ return res.status(500).json({ error: e.message }); }
-  }
-
-  return res.status(405).json({ error: 'Method not allowed' });
+import clientPromise from './_db.js';
+export default async function handler(req,res){
+  try{
+    const client = await clientPromise;
+    const db = client.db('proveedoresDB');
+    const col = db.collection('marcas');
+    if(req.method==='GET'){ const list = await col.find({}).sort({nombreMarca:1,nombre:1}).toArray(); return res.status(200).json(list); }
+    if(req.method==='POST'){ const d = req.body||{}; delete d._id; const r = await col.insertOne(d); return res.status(200).json({ok:true,_id:r.insertedId}); }
+    if(req.method==='PUT'){ const {_id,...rest}=req.body||{}; const {ObjectId}=await import('mongodb'); await col.updateOne({_id:new ObjectId(_id)},{$set:rest}); return res.status(200).json({ok:true}); }
+    if(req.method==='DELETE'){ const {ObjectId}=await import('mongodb'); await col.deleteOne({_id:new ObjectId(req.query.id)}); return res.status(200).json({ok:true}); }
+    return res.status(405).json({ok:false});
+  }catch(e){ return res.status(500).json({ok:false,error:e.message}); }
 }
