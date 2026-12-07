@@ -151,11 +151,17 @@ function esc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;')
 function toArray(x){ if(Array.isArray(x)) return x; if(x && Array.isArray(x.data)) return x.data; if(x && Array.isArray(x.proveedores)) return x.proveedores; if(x && Array.isArray(x.marcas)) return x.marcas; if(x && Array.isArray(x.tipos)) return x.tipos; return []; }
 async function fetchArray(url){
   try{
-    var r = await fetch(url);
+    var ctrl = new AbortController();
+    var timer = setTimeout(function(){ ctrl.abort(); }, 8000);
+    var r = await fetch(url, { signal: ctrl.signal });
+    clearTimeout(timer);
     var txt = await r.text();
     try{ var j = JSON.parse(txt); return { ok:r.ok, status:r.status, data:toArray(j), raw:txt }; }
     catch(e){ return { ok:false, status:r.status, data:[], raw:txt.slice(0,1000) }; }
-  }catch(e){ return { ok:false, status:0, data:[], raw:String(e.message) }; }
+  }catch(e){
+    if(e.name==='AbortError') return { ok:false, status:0, data:[], raw:'TIMEOUT 8s - la API se quedó colgada, no contestó' };
+    return { ok:false, status:0, data:[], raw:String(e.message) };
+  }
 }
 async function probarConexion(){
   var box=document.getElementById('debugApi');
@@ -172,9 +178,15 @@ async function load(){
   var q=document.getElementById('q') ? document.getElementById('q').value : '';
   var f=document.getElementById('fTipo') ? document.getElementById('fTipo').value : 'todos';
   var params=new URLSearchParams(); if(q) params.set('q',q); if(f&&f!=='todos') params.set('tipo',f);
-  var m = await fetchArray('/api/marcas');
-  var p = await fetchArray('/api/proveedores?'+params.toString());
-  var t = await fetchArray('/api/tipos');
+
+  // Las 3 en paralelo, si una se cuelga no traba a las otras
+  var results = await Promise.all([
+    fetchArray('/api/marcas'),
+    fetchArray('/api/proveedores?'+params.toString()),
+    fetchArray('/api/tipos')
+  ]);
+  var m = results[0], p = results[1], t = results[2];
+
   cacheMarcas = m.data; cacheProv = p.data;
   var tipos = t.data;
   if(!tipos.length) tipos=['automatizadora','control - media y alta','controles - baja y media','electronico','hidraulica','logistica y aduana','material','mecanico','neumatico','productos generales'];
@@ -182,12 +194,13 @@ async function load(){
   document.getElementById('badgeMarcas').innerText=cacheMarcas.length+' marcas';
   document.getElementById('badgeProv').innerText=cacheProv.length+' proveedores';
   document.getElementById('badgeTipos').innerText=tipos.length+' tipos';
+
   if(!p.ok){
-    box.innerText='ERROR: /api/proveedores status '+p.status+' - '+String(p.raw).slice(0,500)+' | Dale a 🧪 Probar conexión para ver el error completo.';
+    box.innerText='ERROR: /api/proveedores status '+p.status+' - '+String(p.raw).slice(0,500);
   } else if(p.data.length===0){
-    box.innerText='La API contestó OK pero trajo 0 proveedores. Eso quiere decir que la colección proveedores está vacía en la base de datos, o que /api/proveedores.js está leyendo otra base / otra colección. Dale a 🧪 Probar conexión.';
+    box.innerText='La API contestó OK pero trajo 0 proveedores. Colección vacía o API leyendo otra colección. Dale a 🧪 Probar conexión.';
   } else {
-    box.innerText='OK: cargó '+p.data.length+' proveedores, '+m.data.length+' marcas. Si no los ves abajo, es caché del navegador, dale Ctrl + Shift + R.';
+    box.innerText='OK: cargó '+p.data.length+' proveedores, '+m.data.length+' marcas.';
   }
   var sel=document.getElementById('fTipo'); var cur=sel.value;
   sel.innerHTML='<option value="todos">Todos los tipos</option>'+tipos.map(function(tt){ var n=typeof tt==='string'?tt:(tt.nombre||tt); return '<option value="'+esc(n)+'">'+esc(n)+'</option>'; }).join(''); sel.value=cur;
