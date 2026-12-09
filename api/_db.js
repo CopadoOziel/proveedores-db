@@ -1,8 +1,19 @@
-import { MongoClient } from 'mongodb';
+import { MongoClient } from '【entity-mongodb¦canonical_name=MongoDB】';
+
 const uri = process.env.MONGODB_URI;
-if(!uri) throw new Error('Falta MONGODB_URI en Vercel');
-if(!global._mongoClientPromise){
-  const client = new MongoClient(uri, { serverSelectionTimeoutMS: 5000, connectTimeoutMS: 5000 });
-  global._mongoClientPromise = client.connect();
+
+let cachedClient = null;
+let cachedDb = null;
+
+export async function getDb() {
+  if (cachedDb) return cachedDb;
+  if (!uri) {
+    throw new Error('Falta MONGODB_URI en Variables de Entorno de Vercel');
+  }
+  if (!cachedClient) {
+    cachedClient = new MongoClient(uri);
+    await cachedClient.connect();
+  }
+  cachedDb = cachedClient.db('proveedoresDB');
+  return cachedDb;
 }
-export default global._mongoClientPromise;
