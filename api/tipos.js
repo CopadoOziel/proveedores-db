@@ -1,45 +1,45 @@
+// api/tipos.js
 import { getDb } from './_db.js';
 
 export default async function handler(req, res) {
   try {
     const db = await getDb();
-    const col = db.collection('tiposProveedor');
-    const url = new URL(req.url, 'http://localhost');
-    const id = url.searchParams.get('id');
+    const col = db.collection('tipos');
 
     if (req.method === 'GET') {
-      const tipos = await col.find({}).toArray();
+      const tipos = await col.find({}).sort({ nombre: 1 }).toArray();
       return res.status(200).json(tipos);
     }
 
     if (req.method === 'POST') {
       const body = typeof req.body === 'string' ? JSON.parse(req.body) : req.body;
-      const doc = { nombre: (body.nombre || '').toLowerCase().trim(), descripcion: body.descripcion || '', color: body.color || 'general', createdAt: new Date() };
-      if (!doc.nombre) return res.status(400).json({ error: 'nombre obligatorio' });
+      const doc = {
+        nombre: body.nombre,
+        color: body.color || 'gray',
+        descripcion: body.descripcion || '',
+        createdAt: new Date()
+      };
       const r = await col.insertOne(doc);
-      return res.status(201).json({ _id: r.insertedId, ...doc });
+      return res.status(200).json({ ok: true, _id: r.insertedId });
     }
 
     if (req.method === 'PUT') {
       const body = typeof req.body === 'string' ? JSON.parse(req.body) : req.body;
+      const { _id, ...rest } = body;
       const { ObjectId } = await import('mongodb');
-      let filter = {};
-      try { filter = { _id: new ObjectId(id) }; } catch { filter = { nombre: id }; }
-      await col.updateOne(filter, { $set: { nombre: (body.nombre || '').toLowerCase().trim(), descripcion: body.descripcion || '', color: body.color || 'general' } });
+      await col.updateOne({ _id: new ObjectId(_id) }, { $set: rest });
       return res.status(200).json({ ok: true });
     }
 
     if (req.method === 'DELETE') {
       const { ObjectId } = await import('mongodb');
-      let filter = {};
-      try { filter = { _id: new ObjectId(id) }; } catch { filter = { nombre: id }; }
-      await col.deleteOne(filter);
+      await col.deleteOne({ _id: new ObjectId(req.query.id) });
       return res.status(200).json({ ok: true });
     }
 
-    return res.status(405).json({ error: 'Method not allowed' });
+    return res.status(405).json({ error: 'Método no permitido' });
   } catch (e) {
-    console.error(e);
-    return res.status(500).json({ error: e.message });
+    console.error('TIPOS ERROR:', e);
+    return res.status(500).json({ error: 'A server error has occurred', detail: String(e.message) });
   }
 }
