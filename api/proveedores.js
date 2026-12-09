@@ -1,4 +1,4 @@
-import { ObjectId } from '【entity-mongodb¦canonical_name=mongodb】';
+import { ObjectId } from 'mongodb';
 import { getDb } from './_db.js';
 
 export default async function handler(req, res) {
@@ -7,6 +7,12 @@ export default async function handler(req, res) {
     const col = db.collection('proveedores');
 
     if (req.method === 'GET') {
+      // Si piden un solo proveedor, sí trae su PDF completo
+      if (req.query.id) {
+        const one = await col.findOne({ _id: new ObjectId(req.query.id) });
+        return res.status(200).json(one);
+      }
+
       const q = (req.query.q || '').trim();
       const tipo = (req.query.tipo || '').trim();
       const filter = {};
@@ -23,7 +29,13 @@ export default async function handler(req, res) {
           { marcas: { $regex: q, $options: 'i' } }
         ];
       }
-      const data = await col.find(filter).sort({ nombreProveedor: 1 }).toArray();
+
+      // LISTA: sin el contenido del PDF, solo nombre. Así no se pasa del límite.
+      // contactos SÍ se traen completos, esos no pesan.
+      const data = await col.find(filter)
+        .project({ 'catalogos.data': 0 })
+        .sort({ nombreProveedor: 1 })
+        .toArray();
       return res.status(200).json(data);
     }
 
