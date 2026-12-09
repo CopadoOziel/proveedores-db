@@ -47,7 +47,7 @@ export default async function handler(req, res) {
 
     return res.status(405).json({ error: 'Metodo no permitido' });
   } catch (e) {
-    console.error('PROVEEDORES ERROR:', e);
-    return res.status(500).json({ error: 'A server error has occurred', detail: String(e.message) });
+    console.error(e);
+    return res.status(500).json({ error: String(e.message) });
   }
 }
