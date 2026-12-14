@@ -95,12 +95,14 @@ async function load(){
   document.getElementById('badgeMarcas').innerText=cacheMarcas.length+' marcas';
   document.getElementById('badgeProv').innerText=cacheProv.length+' proveedores';
   document.getElementById('badgeTipos').innerText=tipos.length+' tipos';
-  if(!p.ok){
+    if(!p.ok){
+    box.classList.remove('hidden');
     box.innerText='ERROR: /api/proveedores status '+p.status+' - '+String(p.raw).slice(0,500);
   } else if(p.data.length===0){
+    box.classList.remove('hidden');
     box.innerText='La API contestó OK pero trajo 0 proveedores.';
   } else {
-    box.innerText='OK: cargó '+p.data.length+' proveedores, '+m.data.length+' marcas.';
+    box.classList.add('hidden');
   }
   var sel=document.getElementById('fTipo'); var cur=sel.value;
   sel.innerHTML='<option value="todos">Todos los tipos</option>'+tipos.map(function(tt){ var n=typeof tt==='string'?tt:(tt.nombre||tt); return '<option value="'+esc(n)+'">'+esc(n)+'</option>'; }).join(''); sel.value=cur;
