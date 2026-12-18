@@ -7,81 +7,96 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <link rel="stylesheet" href="/style.css">
 </head>
-<body>
+<body class="bg-[#faf9f6] text-zinc-900 min-h-screen">
 
-<!-- LOGIN -->
-<div id="login" class="min-h-screen bg-black flex items-center justify-center p-4">
-  <div class="bg-[#1a1a1a] border border-[#2a2a2a] rounded-2xl w-full max-w-[420px] p-8 shadow-2xl">
-    <div class="flex justify-center mb-5"><div class="w-[52px] h-[52px] bg-[#ff5a1f] rounded-full flex items-center justify-center text-[26px]">🔒</div></div>
-    <h1 class="text-white text-[26px] font-bold text-center">Acceso restringido</h1>
-    <p class="text-zinc-400 text-[13px] text-center mt-1">Base de Datos Proveedores protegida.<br>Ingresa la contraseña para continuar.</p>
-    <form autocomplete="off" onsubmit="return false;" class="mt-6">
-      <label class="block text-[11px] tracking-wider text-zinc-400 font-semibold mb-2">CONTRASEÑA</label>
-      <input type="text" name="prevent-autofill-username" style="display:none" tabindex="-1" autocomplete="off">
-      <input type="password" name="prevent-autofill-password" style="display:none" tabindex="-1" autocomplete="off">
-      <input id="pass" type="password" name="campo-clave-dagal" placeholder="••••••••••••••" autocomplete="new-password" autocorrect="off" autocapitalize="off" spellcheck="false" class="w-full bg-[#222] border border-[#333] text-white rounded-xl px-4 py-3 text-[14px]">
-      <p id="error" class="text-[#ff5a1f] text-[13px] mt-2 hidden">Contraseña incorrecta</p>
-      <p id="debug" class="text-yellow-400 text-[12px] mt-2 hidden"></p>
-      <button id="btnEntrar" type="button" class="w-full bg-[#ff5a1f] hover:bg-[#e64e15] text-white font-bold rounded-full py-3 mt-3 text-[14px] cursor-pointer">Desbloquear base de datos</button>
-    </form>
+<div id="loginScreen" class="min-h-screen bg-black flex items-center justify-center px-4">
+  <div class="w-full max-w-sm text-center">
+    <div class="text-5xl mb-4">🔒</div>
+    <h1 class="text-white text-2xl font-bold mb-2">Base de Datos Proveedores</h1>
+    <p class="text-zinc-400 text-sm mb-6">Desbloquear base de datos</p>
+    <input id="passwordInput" type="password" placeholder="Contraseña" autocomplete="off" class="w-full rounded-xl px-4 py-3 mb-3 text-center outline-none" onkeydown="if(event.key==='Enter') entrar()">
+    <button onclick="entrar()" class="w-full bg-orange-500 hover:bg-orange-600 text-white font-bold rounded-xl px-4 py-3">Desbloquear</button>
+    <p id="loginError" class="hidden text-red-400 text-sm mt-3">Contraseña incorrecta</p>
   </div>
 </div>
 
-<!-- APP -->
-<div id="app" class="hidden max-w-[1200px] mx-auto p-4 md:p-6">
-  <div class="flex flex-wrap items-start justify-between gap-3 mb-4">
+<div id="appScreen" class="hidden max-w-7xl mx-auto px-4 py-6">
+  <header class="flex flex-wrap items-center justify-between gap-3 mb-5">
     <div>
-      <h1 class="serif text-[32px] md:text-[38px] font-black leading-none tracking-tight">Base de Datos <span class="font-light text-zinc-400">Proveedores</span></h1>
-      <p class="text-[12px] text-zinc-500 mt-1 flex items-center gap-1"><span class="w-2 h-2 bg-green-500 rounded-full inline-block"></span> Conectado a Cluster0 / proveedoresDB</p>
+      <h1 class="text-2xl font-bold">Proveedores</h1>
+      <p id="contador" class="text-sm text-zinc-500"></p>
     </div>
-    <div class="flex gap-2">
-      <span id="badgeMarcas" class="text-[12px] bg-white border px-3 py-1 rounded-full shadow-sm">0 marcas</span>
-      <span id="badgeProv" class="text-[12px] bg-white border px-3 py-1 rounded-full shadow-sm">0 proveedores</span>
-      <span id="badgeTipos" class="text-[12px] bg-white border px-3 py-1 rounded-full shadow-sm">0 tipos</span>
+    <div class="flex flex-wrap gap-2">
+      <button onclick="abrirNuevo()" class="bg-black text-white px-4 py-2 rounded-full text-sm font-semibold">+ Agregar proveedor</button>
+      <button onclick="gestionarMarcas()" class="bg-white border px-4 py-2 rounded-full text-sm font-semibold">Gestionar marcas</button>
+      <button onclick="gestionarTipos()" class="bg-white border px-4 py-2 rounded-full text-sm font-semibold">Gestionar tipos</button>
+      <button onclick="probarConexion()" class="bg-white border px-4 py-2 rounded-full text-sm">Probar conexión</button>
+      <button onclick="salir()" class="bg-white border px-4 py-2 rounded-full text-sm">Salir</button>
     </div>
-  </div>
-  <p id="loadError" class="hidden bg-yellow-50 border border-yellow-300 text-zinc-800 text- rounded-xl px-4 py-3 mb-4">Cargando proveedores...</p>
+  </header>
+
+  <p id="loadError" class="hidden bg-yellow-50 border border-yellow-300 text-zinc-800 text-[13px] rounded-xl px-4 py-3 mb-4">Cargando proveedores...</p>
+  <pre id="debugApi" class="hidden bg-zinc-900 text-green-300 text-[12px] rounded-xl px-4 py-3 mb-4 overflow-auto whitespace-pre-wrap"></pre>
+
   <div class="flex flex-col md:flex-row gap-3 mb-4">
-    <input id="q" oninput="load()" placeholder="Buscar por proveedor, marca, correo, contacto, ciudad, ubicación, tipo..." class="flex-1 border border-zinc-200 bg-white rounded-xl px-4 py-3 text-[14px] shadow-sm">
-    <select id="fTipo" onchange="load()" class="border border-zinc-200 bg-white rounded-xl px-4 py-3 text-[14px] shadow-sm"><option value="todos">Todos los tipos</option></select>
+    <input id="buscador" oninput="renderGrid()" placeholder="Buscar proveedor, marca, contacto..." class="flex-1 bg-white border rounded-full px-5 py-3 text-sm outline-none">
+    <select id="filtroTipo" onchange="renderGrid()" class="bg-white border rounded-full px-4 py-3 text-sm outline-none">
+      <option value="">Todos los tipos</option>
+    </select>
   </div>
-  <div class="flex flex-wrap gap-2 mb-6">
-    <button onclick="openAgregar()" class="bg-[#ff4d00] hover:bg-[#e64500] text-white font-bold rounded-full px-5 py-2.5 text-[14px]">+ Agregar proveedor</button>
-    <button onclick="gestionarMarcas()" class="bg-black text-white font-bold rounded-full px-5 py-2.5 text-[14px]">⚙️ Gestionar marcas</button>
-    <button onclick="gestionarTipos()" class="bg-white border border-zinc-200 font-bold rounded-full px-5 py-2.5 text-[14px] shadow-sm">⚙️ Gestionar tipos</button>
-    <button onclick="probarConexion()" class="bg-yellow-300 border border-zinc-200 font-bold rounded-full px-5 py-2.5 text-[14px] shadow-sm">🧪 Probar conexión</button>
-    <button onclick="logout()" class="bg-white border border-zinc-200 font-bold rounded-full px-5 py-2.5 text-[14px] shadow-sm">🔒 Salir</button>
-  </div>
-  <h2 class="serif font-bold text-[18px] mb-2">Tipos de Proveedor</h2>
-  <div id="tiposList" class="flex flex-wrap gap-2 mb-6"></div>
-  <h2 class="serif font-bold text-[18px] mb-3">Proveedores (colección)</h2>
-  <div id="provGrid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
-  <p id="emptyMsg" class="hidden text-center text-zinc-500 py-10">Sin resultados</p>
-  <pre id="debugApi" class="hidden mt-4 bg-black text-green-300 text-[11px] p-4 rounded-xl overflow-auto max-h-[300px]"></pre>
+
+  <div id="filtrosTipos" class="flex flex-wrap gap-2 mb-5"></div>
+
+  <main id="grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 items-start"></main>
+  <p id="sinResultados" class="hidden text-center text-zinc-500 py-10">No se encontraron proveedores.</p>
 </div>
 
-<!-- MODAL GENERICO -->
-<div id="modal" class="hidden fixed inset-0 bg-black/50 flex items-start md:items-center justify-center z-50 p-4 overflow-auto">
-  <div class="bg-white rounded-2xl w-full max-w-[680px] my-4 max-h-[94vh] overflow-auto shadow-2xl">
-    <div class="px-6 pt-5 pb-2 flex justify-between sticky top-0 bg-white"><h3 id="modalTitle" class="serif font-bold text-[22px]">Proveedor</h3><button onclick="closeModal()" class="text-zinc-400">✕</button></div>
-    <div id="modalBody" class="px-6 pb-6"></div>
+<div id="modal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-start justify-center overflow-y-auto p-4">
+  <div class="bg-white w-full max-w-2xl rounded-3xl p-6 my-8">
+    <div class="flex items-start justify-between gap-4 mb-4">
+      <h2 id="modalTitle" class="text-xl font-bold"></h2>
+      <button onclick="cerrarModal()" class="text-zinc-500 text-xl leading-none">✕</button>
+    </div>
+    <div id="modalBody"></div>
   </div>
 </div>
 
-<!-- MODAL ELIMINAR -->
-<div id="modalDel" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center z-[60] p-4">
-  <div class="bg-white rounded-2xl w-full max-w-[420px] p-6 shadow-2xl">
-    <h3 class="serif font-bold text-[20px]">Eliminar</h3>
-    <p class="text-zinc-500 text-[14px] mt-1">¿Eliminar proveedor? Se eliminará de la base de datos.</p>
-    <div class="flex gap-2 mt-5"><button onclick="closeDel()" class="flex-1 border rounded-full py-2.5 font-semibold">Cancelar</button><button id="btnConfirmDel" class="flex-1 bg-black text-white rounded-full py-2.5 font-bold border-2 border-[#ff4d00]">Eliminar</button></div>
+<div id="formModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-start justify-center overflow-y-auto p-4">
+  <div class="bg-white w-full max-w-3xl rounded-3xl p-6 my-8">
+    <div class="flex items-start justify-between gap-4 mb-4">
+      <h2 id="formTitle" class="text-xl font-bold">Agregar proveedor</h2>
+      <button onclick="cerrarForm()" class="text-zinc-500 text-xl leading-none">✕</button>
+    </div>
+    <input type="hidden" id="editId">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
+      <div class="md:col-span-2"><label class="font-medium">Nombre del proveedor *</label><input id="f_nombreProveedor" class="w-full border rounded-xl px-3 py-2 mt-1"></div>
+      <div><label class="font-medium">Tipo</label><select id="f_tipo" class="w-full border rounded-xl px-3 py-2 mt-1"></select></div>
+      <div><label class="font-medium">Ciudad</label><input id="f_ciudad" value="Tijuana" class="w-full border rounded-xl px-3 py-2 mt-1"></div>
+      <div class="md:col-span-2"><label class="font-medium">Ubicación / Dirección</label><input id="f_ubicacion" class="w-full border rounded-xl px-3 py-2 mt-1"></div>
+      <div><label class="font-medium">Días de crédito</label><input id="f_diasCredito" class="w-full border rounded-xl px-3 py-2 mt-1"></div>
+      <div><label class="font-medium">Límite de crédito</label><input id="f_limiteCredito" class="w-full border rounded-xl px-3 py-2 mt-1"></div>
+      <div class="md:col-span-2"><label class="font-medium">Notas</label><textarea id="f_notas" rows="3" class="w-full border rounded-xl px-3 py-2 mt-1"></textarea></div>
+    </div>
+    <h3 class="font-bold mt-6 mb-2">Contactos</h3>
+    <div id="contactosForm"></div>
+    <h3 class="font-bold mt-6 mb-2">Marcas</h3>
+    <div id="marcasForm" class="flex flex-wrap gap-2"></div>
+    <h3 class="font-bold mt-6 mb-2">Catálogos PDF</h3>
+    <div id="catalogosForm"></div>
+    <div class="flex justify-end gap-2 mt-6">
+      <button onclick="cerrarForm()" class="border px-5 py-2 rounded-full text-sm font-semibold">Cancelar</button>
+      <button onclick="guardar()" class="bg-black text-white px-5 py-2 rounded-full text-sm font-semibold">Guardar</button>
+    </div>
   </div>
 </div>
 
-<!-- MODAL CATALOGO POPUP -->
-<div id="modalCatalogo" class="hidden fixed inset-0 bg-black/70 flex items-center justify-center z-[70] p-4">
-  <div class="bg-white rounded-2xl w-full max-w-[900px] h-[90vh] flex flex-col overflow-hidden">
-    <div class="px-5 py-3 border-b flex justify-between items-center"><h3 id="catalogoTitle" class="font-semibold truncate">Catálogo</h3><div class="flex gap-2"><a id="catalogoDownload" href="#" download target="_blank" class="text-[12px] border px-3 py-1.5 rounded-full">Descargar</a><button onclick="closeCatalogo()" class="text-xl">✕</button></div></div>
-    <iframe id="catalogoViewer" class="w-full flex-1 border-0"></iframe>
+<div id="catalogoModal" class="hidden fixed inset-0 bg-black/70 z-[60] flex items-center justify-center p-4">
+  <div class="bg-white w-full max-w-5xl h-[90vh] rounded-3xl p-4 flex flex-col">
+    <div class="flex items-center justify-between mb-3">
+      <h2 id="catalogoTitle" class="font-bold truncate">Catálogo</h2>
+      <button onclick="cerrarCatalogo()" class="text-zinc-500 text-xl">✕</button>
+    </div>
+    <iframe id="catalogoFrame" class="flex-1 w-full rounded-xl border"></iframe>
   </div>
 </div>
 
