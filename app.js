@@ -1,4 +1,5 @@
 // app.js - toda la lógica de la app
+function up(s){ return String(s || '').toUpperCase(); }
 try{ localStorage.clear(); sessionStorage.clear(); }catch(e){}
 
 async function entrar(){
