@@ -111,7 +111,10 @@ async function load(){
   renderGrid();
 }
 function filtrarTipo(t){ document.getElementById('fTipo').value=t; load(); }
-function getContactos(p){ if(p.contactos&&p.contactos.length) return p.contactos; return [{nombre:p.contacto||'',telefono:p.telefono||'',email:p.correo||p.email||''}]; }
+function getContactos(p){
+  if(p.contactos && p.contactos.length) return p.contactos;
+  return [{ puesto: p.puesto || '', nombre: p.contacto || '', telefono: p.telefono || '', email: p.correo || p.email || '' }];
+}
 function renderGrid(){
   var grid=document.getElementById('provGrid');
   if(cacheProv.length===0){ grid.innerHTML=''; document.getElementById('emptyMsg').classList.remove('hidden'); return; }
@@ -127,22 +130,25 @@ function renderGrid(){
     return '<div class="bg-white border border-zinc-100 rounded-2xl p-5 shadow-sm">'
       +'<div class="flex justify-between gap-2 items-start"><h3 class="font-bold text-[16px] leading-tight">'+esc(nombre)+'</h3>'+(tipo?'<span class="text-[11px] font-medium px-2.5 py-1 rounded-full whitespace-nowrap '+colorTipo(tipo)+'">• '+esc(tipo)+'</span>':'')+'</div>'
       +'<p class="text-[12px] text-zinc-400">'+esc(ciudad)+'</p>'
-      +'<div class="mt-3 space-y-1 text-[13px] text-zinc-700"><p>👤 '+esc(c.nombre||'—')+'</p><p>📞 '+esc(c.telefono||'—')+'</p><p>✉️ '+(c.email?'<a href="mailto:'+esc(c.email)+'" class="text-red-500 underline">'+esc(c.email)+'</a>':'—')+'</p><p>📍 '+esc(p.ubicacion||p.direccion||ciudad+', B.C.')+'</p></div>'
+      + '<div class="mt-3 space-y-1 text- text-zinc-700"><p class="font-bold uppercase">💼 '+esc(up(c.puesto)||'—')+'</p><p>👤 <b class="uppercase">'+esc(up(c.nombre)||'—')+'</b></p>'
       +'<div class="flex flex-wrap gap-1.5 mt-3">'+marcasHtml+' '+catHtml+'</div>'
       +'<div class="flex gap-2 mt-4"><button onclick="verProveedor('+i+')" class="flex-1 border rounded-full py-2 text-[13px] font-medium">Ver</button><button onclick="openModificar('+i+')" class="flex-1 border rounded-full py-2 text-[13px] font-medium">Modificar</button><button onclick="askEliminar('+i+')" class="flex-1 border border-red-200 text-red-600 rounded-full py-2 text-[13px] font-medium">Eliminar</button></div></div>';
   }).join('');
 }
 function verProveedor(i){
   var p=cacheProv[i]; var contactos=getContactos(p); var marcas=p.marcas||[];
+  var c0 = contactos[0] || {};
   document.getElementById('modalTitle').innerText=p.nombreProveedor||p.nombre||'Proveedor';
-  var html='<div class="flex justify-between"><span></span><span class="text-[12px] font-medium px-3 py-1 rounded-full '+colorTipo(p.tipo)+'">• '+esc(p.tipo||'')+'</span></div>'
-    +'<div class="grid grid-cols-2 gap-x-6 gap-y-3 mt-2 text-[14px]">'
-    +'<div><p class="text-[11px] tracking-wider text-zinc-400 font-semibold">CIUDAD</p><p>'+esc(p.ciudad||'Tijuana')+'</p></div>'
-    +'<div><p class="text-[11px] tracking-wider text-zinc-400 font-semibold">CONTACTO</p><p>'+esc(contactos[0].nombre||'—')+'</p></div>'
-    +'<div><p class="text-[11px] tracking-wider text-zinc-400 font-semibold">TELÉFONO</p><p class="underline">'+esc(contactos[0].telefono||'—')+'</p></div>'
-    +'<div><p class="text-[11px] tracking-wider text-zinc-400 font-semibold">CORREO</p><p><a class="text-red-500 underline" href="mailto:'+esc(contactos[0].email||'')+'">'+esc(contactos[0].email||'—')+'</a></p></div>'
-    +'<div class="col-span-2"><p class="text-[11px] tracking-wider text-zinc-400 font-semibold">UBICACIÓN / DIRECCIÓN</p><p class="underline">'+esc(p.ubicacion||p.direccion||'')+'</p></div></div>'
-    +(contactos.length>1?'<div class="mt-4"><p class="text-[11px] tracking-wider text-zinc-400 font-semibold mb-2">OTROS CONTACTOS ('+(contactos.length-1)+')</p>'+contactos.slice(1).map(function(c){ return '<div class="border rounded-xl p-3 bg-zinc-50 mb-2 text-[13px]"><b>'+esc(c.nombre||'')+'</b> — '+esc(c.telefono||'')+' — '+esc(c.email||'')+'</div>'; }).join('')+'</div>':'')
+  var html='<div class="flex justify-between"><span></span><span class="text- font-medium px-3 py-1 rounded-full '+colorTipo(p.tipo)+'">• '+esc(p.tipo||'')+'</span></div>'
+    // CONTACTO a la izquierda (donde estaba CIUDAD), CIUDAD a la derecha
+    +'<div class="grid grid-cols-2 gap-x-6 gap-y-3 mt-2 text-">'
+    +'<div><p class="text- tracking-wider text-zinc-400 font-semibold">PUESTO</p><p class="font-bold uppercase">'+esc(up(c0.puesto)||'—')+'</p></div>'
+    +'<div><p class="text- tracking-wider text-zinc-400 font-semibold">CIUDAD</p><p>'+esc(p.ciudad||'Tijuana')+'</p></div>'
+    +'<div><p class="text- tracking-wider text-zinc-400 font-semibold">CONTACTO</p><p class="font-bold uppercase">'+esc(up(c0.nombre)||'—')+'</p></div>'
+    +'<div><p class="text- tracking-wider text-zinc-400 font-semibold">TELÉFONO</p><p class="underline">'+esc(c0.telefono||'—')+'</p></div>'
+    +'<div class="col-span-2"><p class="text- tracking-wider text-zinc-400 font-semibold">CORREO</p><p><a class="text-red-500 underline" href="mailto:'+esc(c0.email||'')+'">'+esc(c0.email||'—')+'</a></p></div>'
+    +'<div class="col-span-2"><p class="text- tracking-wider text-zinc-400 font-semibold">UBICACIÓN / DIRECCIÓN</p><p class="underline">'+esc(p.ubicacion||p.direccion||'')+'</p></div></div>'
+    +(contactos.length>1?'<div class="mt-4"><p class="text- tracking-wider text-zinc-400 font-semibold mb-2">OTROS CONTACTOS ('+(contactos.length-1)+')</p>'+contactos.slice(1).map(function(c){ return '<div class="border rounded-xl p-3 bg-zinc-50 mb-2 text-"><b class="uppercase">'+esc(up(c.puesto))+'</b> — <b class="uppercase">'+esc(up(c.nombre))+'</b> — '+esc(c.telefono||'')+' — '+esc(c.email||'')+'</div>'; }).join('')+'</div>':'')
     +'<div class="bg-[#f9f5ee] rounded-xl p-4 mt-4"><p class="text-[11px] tracking-wider text-zinc-500 font-semibold">DATOS DE CRÉDITO Y ENVÍO</p><div class="grid grid-cols-2 gap-3 mt-2 text-[13px]"><div><p class="text-zinc-500 text-[11px]">TIEMPO CRÉDITO</p><p>'+esc(p.tiempoCredito||p.credito||'—')+'</p></div><div><p class="text-zinc-500 text-[11px]">MONTO CRÉDITO</p><p>'+esc(p.montoCredito??'0')+'</p></div><div><p class="text-zinc-500 text-[11px]">MONTO ENVÍO</p><p>'+esc(p.montoEnvio??'0')+'</p></div><div><p class="text-zinc-500 text-[11px]">INCOTERM</p><p>'+(p.incoterm?'<span class="bg-black text-white text-[11px] px-2.5 py-1 rounded-full">'+esc(p.incoterm)+'</span>':'—')+'</p></div></div></div>'
     +'<p class="text-[11px] tracking-wider text-zinc-400 font-semibold mt-4 mb-2">MARCAS ('+marcas.length+')</p><div class="border rounded-xl p-3 flex flex-wrap gap-1.5">'+marcas.map(function(mm){ return '<span class="text-[12px] bg-zinc-100 px-2.5 py-1 rounded-full">'+esc(mm)+'</span>'; }).join('')+'</div>'
     +'<p class="text-[11px] tracking-wider text-zinc-400 font-semibold mt-4 mb-2">CATÁLOGOS ('+(p.catalogos||[]).length+')</p>'+(((p.catalogos||[]).length)?p.catalogos.map(function(c,ci){ return '<button onclick="verCatalogoDe('+i+','+ci+')" class="block w-full text-left border rounded-xl px-3 py-2 mb-1 text-[13px] hover:bg-zinc-50">📄 '+esc(c.nombre)+' — Ver en popup</button>'; }).join(''):'<p class="text-zinc-400 text-[13px]">Sin catálogos</p>')
@@ -181,12 +187,13 @@ function renderContactosForm(){
   var h='';
   tempContactos.forEach(function(ct,idx){
     h+='<div class="border border-zinc-100 rounded-xl p-3 mb-2 bg-zinc-50/50 relative"><p class="text-[11px] font-bold text-zinc-500 mb-2">'+(idx===0?'CONTACTO PRINCIPAL':'CONTACTO '+(idx+1))+'</p><div class="grid grid-cols-2 gap-2">'
-      +'<div><label class="text-[12px] font-medium">contacto</label><input value="'+esc(ct.nombre||'')+'" oninput="tempContactos['+idx+'].nombre=this.value" placeholder="Nombre del contacto" class="w-full border bg-white rounded-xl px-3 py-2 text-[13px] mt-1"></div>'
+      +'<div><label class="text-[12px] font-medium">puesto</label><input value="'+esc(ct.puesto||'')+'" oninput="tempContactos['+idx+'].puesto=this.value" placeholder="EJ: VENTAS, GERENTE" style="text-transform:uppercase" class="w-full border bg-white rounded-xl px-3 py-2 text-[13px] mt-1"></div>'
+      +'<div><label class="text-[12px] font-medium">contacto</label><input value="'+esc(ct.nombre||'')+'" oninput="tempContactos['+idx+'].nombre=this.value" placeholder="Nombre del contacto" style="text-transform:uppercase" class="w-full border bg-white rounded-xl px-3 py-2 text-[13px] mt-1"></div>'
       +'<div><label class="text-[12px] font-medium">telefono</label><input value="'+esc(ct.telefono||'')+'" oninput="tempContactos['+idx+'].telefono=this.value" placeholder="664..." class="w-full border bg-white rounded-xl px-3 py-2 text-[13px] mt-1"></div>'
-      +'<div class="col-span-2"><label class="text-[12px] font-medium">correo '+(idx===0?'*':'')+'</label><input value="'+esc(ct.email||'')+'" oninput="tempContactos['+idx+'].email=this.value" placeholder="ventas@proveedor.com" class="w-full border bg-white rounded-xl px-3 py-2 text-[13px] mt-1"></div></div>'
+      +'<div><label class="text-[12px] font-medium">correo '+(idx===0?'*':'')+'</label><input value="'+esc(ct.email||'')+'" oninput="tempContactos['+idx+'].email=this.value" placeholder="ventas@proveedor.com" class="w-full border bg-white rounded-xl px-3 py-2 text-[13px] mt-1"></div></div>'
       +(idx>0?'<button onclick="tempContactos.splice('+idx+',1);renderContactosForm()" class="absolute top-2 right-2 text-red-500 text-[12px]">✕</button>':'')+'</div>';
   });
-  h+='<button onclick="tempContactos.push({nombre:\'\',telefono:\'\',email:\'\' });renderContactosForm()" class="text-[12px] bg-black text-white px-3 py-1.5 rounded-full">+ Agregar otro contacto</button>';
+  h+='<button onclick="tempContactos.push({puesto:\'\',nombre:\'\',telefono:\'\',email:\'\' });renderContactosForm()" class="text-[12px] bg-black text-white px-3 py-1.5 rounded-full">+ Agregar otro contacto</button>';
   c.innerHTML=h;
 }
 function renderMarcasPicker(){
